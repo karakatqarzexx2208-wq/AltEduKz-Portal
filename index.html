@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALT.edu.kz — Единое окно студента и директора</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px; --r-pill: 999px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+}
+html[data-theme="light"] {
+  --bg-top:#eaf4fc; --bg-mid:#f4f9fe; --bg-bot:#e1eef9;
+  --glass:rgba(255,255,255,0.82); --glass-strong:rgba(255,255,255,0.96);
+  --surface-soft:rgba(15,40,75,0.05); --border:rgba(15,55,105,0.12); --border-strong:rgba(2,132,199,0.45);
+  --text:#0b223d; --text-2:#416082; --text-3:#6e8aa8;
+  --accent:#0284c7; --accent-2:#06b6d4; --accent-soft:rgba(2,132,199,0.14); --accent-text:#ffffff;
+  --shadow:0 14px 36px rgba(14,48,88,0.10); --snow:14,116,178;
+}
+html[data-theme="dark"] {
+  --bg-top:#070d19; --bg-mid:#0c1629; --bg-bot:#0f1e38;
+  --glass:rgba(15,26,48,0.74); --glass-strong:rgba(16,28,52,0.95);
+  --surface-soft:rgba(255,255,255,0.06); --border:rgba(148,195,255,0.15); --border-strong:rgba(56,189,248,0.48);
+  --text:#f1f5f9; --text-2:#94a3b8; --text-3:#64748b;
+  --accent:#38bdf8; --accent-2:#818cf8; --accent-soft:rgba(56,189,248,0.16); --accent-text:#041426;
+  --shadow:0 18px 46px rgba(2,6,18,0.52); --snow:220,240,255;
+}
+html[data-theme="aurora"] {
+  --bg-top:#041022; --bg-mid:#08203c; --bg-bot:#0b2f52;
+  --glass:rgba(10,27,52,0.66); --glass-strong:rgba(11,30,58,0.94);
+  --surface-soft:rgba(255,255,255,0.06); --border:rgba(148,226,255,0.17); --border-strong:rgba(56,232,198,0.50);
+  --text:#f0f9ff; --text-2:#a5c6e4; --text-3:#6b90b5;
+  --accent:#38e8c6; --accent-2:#38bdf8; --accent-soft:rgba(56,232,198,0.16); --accent-text:#03222b;
+  --shadow:0 18px 48px rgba(2,10,24,0.48); --snow:225,248,255;
+}
+html[data-theme="neon"] {
+  --bg-top:#0b071c; --bg-mid:#160c33; --bg-bot:#210f4a;
+  --glass:rgba(24,14,54,0.72); --glass-strong:rgba(24,14,54,0.94);
+  --surface-soft:rgba(255,255,255,0.06); --border:rgba(216,180,254,0.20); --border-strong:rgba(232,121,249,0.55);
+  --text:#faf5ff; --text-2:#d8b4fe; --text-3:#9370db;
+  --accent:#e879f9; --accent-2:#38bdf8; --accent-soft:rgba(232,121,249,0.18); --accent-text:#1f0730;
+  --shadow:0 18px 48px rgba(10,4,26,0.55); --snow:240,200,255;
+}
+html[data-theme="sunset"] {
+  --bg-top:#1c0f2b; --bg-mid:#3d1946; --bg-bot:#6e2d4f;
+  --glass:rgba(42,18,52,0.68); --glass-strong:rgba(42,18,52,0.94);
+  --surface-soft:rgba(255,255,255,0.07); --border:rgba(255,198,175,0.20); --border-strong:rgba(251,146,60,0.55);
+  --text:#fff5f2; --text-2:#f0c2ce; --text-3:#be8da2;
+  --accent:#fb923c; --accent-2:#f472b6; --accent-soft:rgba(251,146,60,0.18); --accent-text:#290c1a;
+  --shadow:0 18px 48px rgba(20,5,28,0.50); --snow:255,220,205;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width:100%; min-height:100%; font-family:var(--font); color:var(--text); background:linear-gradient(180deg,var(--bg-top),var(--bg-mid),var(--bg-bot)); background-attachment:fixed; overflow-x:hidden; }
+button, input, select, textarea { font-family: inherit; }
+
+#bg-canvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
+#bear-canvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:135; pointer-events:none; }
+
+.auth-overlay { position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(3,10,24,0.62); backdrop-filter:blur(16px); transition:opacity 0.35s ease, visibility 0.35s ease; }
+.auth-overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+.auth-card { width:min(440px,100%); padding:28px; border-radius:var(--r-xl); background:var(--glass-strong); border:1px solid var(--border-strong); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px; }
+.auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; border-radius:var(--r-pill); background:var(--surface-soft); border:1px solid var(--border); }
+.auth-tab { padding:8px; border:none; border-radius:var(--r-pill); background:transparent; color:var(--text-2); font-weight:700; font-size:13px; cursor:pointer; transition:all 0.2s; }
+.auth-tab.active { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); }
+.field-wrap { display:flex; flex-direction:column; gap:5px; }
+.field-wrap label { font-size:12px; font-weight:700; color:var(--text-2); }
+.input-field { width:100%; padding:10px 13px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface-soft); color:var(--text); font-size:13.5px; outline:none; transition:border-color 0.2s; }
+.input-field:focus { border-color:var(--accent); }
+select.input-field option { background:#0f1e38; color:#f1f5f9; }
+.auth-err { min-height:16px; font-size:12.5px; font-weight:700; color:var(--danger); }
+
+.btn-primary, .btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 16px; border-radius:var(--r-pill); font-size:13px; font-weight:700; cursor:pointer; transition:transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease; border:none; }
+.btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); box-shadow:0 8px 20px var(--accent-soft); }
+.btn-primary:hover { transform:translateY(-2px); }
+.btn-secondary { background:var(--surface-soft); border:1px solid var(--border); color:var(--text); }
+.btn-secondary:hover, .btn-secondary.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+.bear-waiting { outline:2px solid var(--accent) !important; box-shadow:0 0 0 6px var(--accent-soft) !important; }
+.bear-booped { transform:scale(0.92) !important; }
+
+.pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:var(--r-pill); font-size:11.5px; font-weight:700; white-space:nowrap; }
+.pill.ok { background:rgba(34,197,94,0.16); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
+.pill.warn { background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35); }
+.pill.danger { background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(239,68,68,0.35); }
+.pill.info { background:var(--accent-soft); color:var(--accent); border:1px solid var(--border-strong); }
+
+.app-shell { position:relative; z-index:10; min-height:100vh; display:flex; flex-direction:column; opacity:0; transition:opacity 0.35s ease; }
+.app-shell.visible { opacity:1; }
+.topbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 20px; background:var(--glass-strong); border-bottom:1px solid var(--border); backdrop-filter:blur(20px); flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-logo { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); font-weight:900; font-size:14px; display:grid; place-items:center; }
+.brand-title { font-size:17px; font-weight:900; letter-spacing:-0.02em; }
+.brand-sub { font-size:11px; color:var(--text-2); font-weight:600; }
+.top-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.hover-dd { position:relative; }
+.hover-dd-menu { position:absolute; top:calc(100% + 8px); right:0; min-width:170px; padding:8px; border-radius:var(--r-lg); background:var(--glass-strong); border:1px solid var(--border-strong); box-shadow:var(--shadow); opacity:0; visibility:hidden; transform:translateY(-6px) scale(0.96); transition:all 0.22s var(--ease-spring); z-index:70; display:flex; flex-direction:column; gap:4px; }
+.hover-dd:hover .hover-dd-menu { opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+.dd-item { display:flex; align-items:center; gap:8px; width:100%; padding:8px 11px; border:none; border-radius:var(--r-sm); background:transparent; color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer; text-align:left; }
+.dd-item:hover, .dd-item.active { background:var(--accent-soft); color:var(--accent); }
+.theme-swatch { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,0.7); display:inline-block; flex-shrink:0; }
+
+.profile-chip { display:inline-flex; align-items:center; gap:8px; padding:5px 12px 5px 5px; border-radius:var(--r-pill); background:var(--surface-soft); border:1px solid var(--border-strong); color:var(--text); cursor:pointer; font-size:12.5px; font-weight:700; }
+.avatar-circle { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); display:grid; place-items:center; font-size:11px; font-weight:900; }
+
+.workspace { flex:1; display:flex; width:min(1440px,100%); margin:0 auto; padding:18px 20px 110px; gap:18px; }
+.sidebar { width:245px; flex-shrink:0; display:flex; flex-direction:column; gap:6px; padding:14px; border-radius:var(--r-xl); background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(20px); height:fit-content; position:sticky; top:76px; }
+body.radial-mode .sidebar { display:none; }
+.nav-item { display:flex; align-items:center; justify-content:space-between; gap:9px; width:100%; padding:11px 13px; border:1px solid transparent; border-radius:var(--r-md); background:transparent; color:var(--text-2); font-size:13px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.2s; }
+.nav-item:hover { background:var(--surface-soft); color:var(--text); }
+.nav-item.active { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); box-shadow:0 8px 20px var(--accent-soft); }
+
+.main-area { flex:1; min-width:0; }
+.page-section { display:none; animation:fadeIn 0.3s var(--ease-spring); }
+.page-section.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.page-head { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.page-head h2 { font-size:23px; font-weight:900; letter-spacing:-0.02em; }
+.page-sub { font-size:13px; color:var(--text-2); margin-top:3px; }
+
+.card { padding:20px; border-radius:var(--r-xl); background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(20px); box-shadow:var(--shadow); margin-bottom:16px; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.kpi-card { padding:18px; border-radius:var(--r-lg); background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(16px); display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:transform 0.2s, border-color 0.2s; }
+.kpi-card:hover { transform:translateY(-3px); border-color:var(--accent); }
+.kpi-lbl { font-size:12px; font-weight:700; color:var(--text-2); }
+.kpi-num { font-size:27px; font-weight:900; color:var(--accent); letter-spacing:-0.03em; }
+
+.data-table { width:100%; border-collapse:collapse; font-size:13px; }
+.data-table th { text-align:left; padding:10px; font-size:11.5px; color:var(--text-2); border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--glass-strong); z-index:2; }
+.data-table td { padding:10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.data-table tbody tr:hover { background:var(--surface-soft); }
+
+.podium-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:16px; align-items:end; }
+.podium-card { padding:18px 14px; border-radius:var(--r-xl); background:var(--glass); border:1px solid var(--border); text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; transition:transform 0.22s var(--ease-spring), border-color 0.2s; }
+.podium-card:hover { transform:translateY(-5px); border-color:var(--accent); }
+.podium-card.r1 { order:2; padding:24px 16px; border-color:rgba(250,204,21,0.6); background:linear-gradient(160deg,rgba(250,204,21,0.16),var(--glass)); }
+.podium-card.r2 { order:1; border-color:rgba(203,213,225,0.5); }
+.podium-card.r3 { order:3; border-color:rgba(251,146,60,0.5); }
+.podium-ava { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); font-weight:900; font-size:18px; display:grid; place-items:center; }
+
+.analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.chart-card { padding:18px; border-radius:var(--r-xl); background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(18px); cursor:pointer; display:flex; flex-direction:column; gap:10px; transition:transform 0.25s var(--ease-spring), border-color 0.2s; }
+.chart-card:hover { transform:translateY(-4px); border-color:var(--accent); }
+.chart-card.animate-in { opacity:0; transform:perspective(900px) rotateX(12deg) translateY(24px) scale(0.94); animation:chartReveal 0.65s var(--ease-spring) forwards; animation-delay:calc(var(--ci, 0) * 60ms); }
+@keyframes chartReveal { to { opacity:1; transform:perspective(900px) rotateX(0deg) translateY(0) scale(1); } }
+.svg-line { stroke-dasharray:1000; stroke-dashoffset:1000; animation:drawLine 1.1s ease forwards; animation-delay:calc(var(--ci, 0) * 55ms + 160ms); }
+@keyframes drawLine { to { stroke-dashoffset:0; } }
+.svg-bar { transform-origin:center bottom; transform:scaleY(0); animation:barSpring 0.75s var(--ease-spring) forwards; animation-delay:calc(var(--ci, 0) * 45ms + var(--bi, 0) * 45ms + 140ms); }
+@keyframes barSpring { to { transform:scaleY(1); } }
+
+.modal-backdrop { position:fixed; inset:0; z-index:130; display:flex; align-items:center; justify-content:center; padding:78px 18px 24px; background:rgba(3,10,24,0.62); backdrop-filter:blur(10px); opacity:0; visibility:hidden; pointer-events:none; transition:all 0.25s ease; }
+.modal-backdrop.open { opacity:1; visibility:visible; pointer-events:auto; }
+.modal-win { width:min(640px,100%); max-height:calc(100vh - 110px); overflow-y:auto; padding:24px; border-radius:var(--r-xl); background:var(--glass-strong); border:1px solid var(--border-strong); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px; }
+.modal-head { display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px; }
+.modal-close { width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface-soft); color:var(--text); cursor:pointer; font-size:15px; }
+
+.radial-fab { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; display:none; flex-direction:column; align-items:center; gap:6px; }
+body.radial-mode .radial-fab { display:flex; }
+.radial-fab-btn { width:56px; height:56px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); font-size:24px; cursor:pointer; box-shadow:0 10px 30px var(--accent-soft); }
+.radial-overlay { position:fixed; inset:0; z-index:110; background:rgba(4,12,28,0.68); backdrop-filter:blur(14px); display:none; align-items:center; justify-content:center; }
+.radial-overlay.open { display:flex; }
+.radial-ring { position:relative; width:340px; height:340px; border-radius:50%; border:2px dashed var(--border-strong); }
+.radial-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:104px; height:104px; border-radius:50%; background:var(--glass-strong); border:2px solid var(--accent); display:grid; place-items:center; text-align:center; font-size:12px; font-weight:800; padding:8px; }
+.radial-node { position:absolute; width:96px; padding:10px 8px; border-radius:var(--r-lg); background:var(--glass-strong); border:1px solid var(--border-strong); color:var(--text); font-size:11.5px; font-weight:800; text-align:center; cursor:pointer; transform:translate(-50%,-50%); transition:transform 0.2s, background 0.2s; }
+.radial-node:hover, .radial-node.active { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-text); transform:translate(-50%,-50%) scale(1.1); }
+
+.setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13.5px; font-weight:600; }
+.setting-row:last-child { border-bottom:none; }
+.toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); z-index:150; padding:10px 18px; border-radius:var(--r-pill); background:var(--glass-strong); border:1px solid var(--border-strong); font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:all 0.25s; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+.bear-speech { position:fixed; left:50vw; top:50vh; transform:translate(-50%,-100%) scale(0.9); z-index:136; max-width:255px; padding:9px 14px; border-radius:18px; background:var(--glass-strong); border:1px solid var(--border-strong); color:var(--text); font-size:12.5px; font-weight:700; text-align:center; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity 0.25s ease, transform 0.25s var(--ease-spring); }
+.bear-speech.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
+.activity-dock { position:fixed; right:18px; bottom:18px; z-index:137; display:none; align-items:center; gap:6px; padding:7px 10px; border-radius:var(--r-pill); background:var(--glass-strong); border:1px solid var(--border); backdrop-filter:blur(16px); box-shadow:var(--shadow); }
+.activity-dock.visible { display:flex; }
+.act-btn { width:34px; height:34px; border-radius:50%; border:1px solid transparent; background:var(--surface-soft); font-size:15px; cursor:pointer; display:grid; place-items:center; transition:transform 0.18s ease, border-color 0.18s ease; }
+.act-btn:hover { transform:translateY(-2px) scale(1.08); border-color:var(--accent); }
+
+@media (max-width: 980px) {
+  .workspace { flex-direction:column; }
+  .sidebar { width:100%; position:static; flex-direction:row; flex-wrap:wrap; }
+  .nav-item { width:auto; }
+  .grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .grid-2, .analytics-grid, .podium-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div class="auth-overlay" id="auth-overlay">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="brand">
+        <div class="brand-logo">ALT</div>
+        <div><div class="brand-title">ALT.edu.kz</div><div class="brand-sub">Platonus · ЦОО · PostgreSQL</div></div>
+      </div>
+      <span class="pill info" id="auth-db-pill" style="cursor:pointer;">🐘 Проверка...</span>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-btn-login" type="button" data-t="tabLogin">Вход</button>
+      <button class="auth-tab" id="tab-btn-reg" type="button" data-t="tabReg">Регистрация</button>
+    </div>
+    <form id="form-login" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="field-wrap"><label>Email</label><input class="input-field" id="login-email" type="email" value="director@alt.edu.kz" required></div>
+      <div class="field-wrap"><label data-t="lblPass">Пароль</label><input class="input-field" id="login-pass" type="password" value="director2026" required></div>
+      <div class="auth-err" id="login-err"></div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">🐾 <span data-t="btnEnter">Войти в портал</span></button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+        <button type="button" class="btn-secondary" id="demo-dir" style="font-size:12px;">👔 <span data-t="roleDir">Директор</span></button>
+        <button type="button" class="btn-secondary" id="demo-stu" style="font-size:12px;">🎓 <span data-t="roleStu">Студент</span></button>
+      </div>
+    </form>
+    <form id="form-reg" style="display:none;flex-direction:column;gap:9px;">
+      <div class="field-wrap"><label data-t="lblFio">ФИО</label><input class="input-field" id="reg-name" placeholder="Алихан Нурлан" required></div>
+      <div class="field-wrap"><label>Email</label><input class="input-field" id="reg-email" type="email" placeholder="alikhan@alt.edu.kz" required></div>
+      <div class="grid-2" style="gap:8px;">
+        <div class="field-wrap"><label data-t="lblClass">Класс</label>
+          <select class="input-field" id="reg-group">
+            <option value="Class A">Class A (ИТ)</option><option value="Class B">Class B (Кибербез)</option>
+            <option value="Class E">Class E (Логистика)</option><option value="Class F">Class F (Энергетика)</option>
+          </select>
+        </div>
+        <div class="field-wrap"><label data-t="lblPass">Пароль</label><input class="input-field" id="reg-pass" type="password" data-tp="phPass" placeholder="от 4 символов" required></div>
+      </div>
+      <div class="auth-err" id="reg-err"></div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">✨ <span data-t="btnCreateAcc">Создать аккаунт в БД</span></button>
+    </form>
+    <div style="display:flex;gap:8px;justify-content:center;padding-top:8px;border-top:1px solid var(--border);">
+      <button type="button" class="btn-secondary" id="btn-auth-pg" style="font-size:11.5px;padding:7px 14px;width:100%;">🐘 <span data-t="btnSetupPg">Настроить PostgreSQL (pgAdmin 4)</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell" id="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="brand-badge">ALT</div>
+      <div><div class="brand-title">ALT.edu.kz</div><div class="brand-sub" id="brand-sub">Единое окно студента</div></div>
+    </div>
+    <div class="top-right">
+      <button class="pill warn" id="db-status-pill" style="cursor:pointer;border:none;">🐘 Проверка...</button>
+      <button class="btn-secondary" id="btn-nav-style" style="padding:7px 12px;font-size:12px;">◎ Круг</button>
+      <div class="hover-dd">
+        <button class="btn-secondary" id="btn-lang-cur" style="padding:7px 12px;font-size:12px;">🌐 RU</button>
+        <div class="hover-dd-menu" style="min-width:120px;">
+          <button class="dd-item" data-set-lang="kz">🇰🇿 Қазақша (KZ)</button>
+          <button class="dd-item active" data-set-lang="ru">🇷🇺 Русский (RU)</button>
+          <button class="dd-item" data-set-lang="en">🇬🇧 English (EN)</button>
+        </div>
+      </div>
+      <div class="hover-dd">
+        <button class="btn-secondary" style="padding:7px 12px;font-size:12px;"><span class="theme-swatch" id="cur-theme-dot" style="background:#38e8c6;"></span></button>
+        <div class="hover-dd-menu">
+          <button class="dd-item" data-set-theme="light"><span class="theme-swatch" style="background:#0284c7;"></span> <span data-t="thLight">ALT Светлая</span></button>
+          <button class="dd-item" data-set-theme="dark"><span class="theme-swatch" style="background:#38bdf8;"></span> <span data-t="thDark">ALT Ночь</span></button>
+          <button class="dd-item active" data-set-theme="aurora"><span class="theme-swatch" style="background:#38e8c6;"></span> <span data-t="thAurora">Северное сияние</span></button>
+          <button class="dd-item" data-set-theme="neon"><span class="theme-swatch" style="background:#e879f9;"></span> Cyber Neon</button>
+          <button class="dd-item" data-set-theme="sunset"><span class="theme-swatch" style="background:#fb923c;"></span> <span data-t="thSunset">Полярный закат</span></button>
+        </div>
+      </div>
+      <button class="btn-secondary" id="btn-notifs" style="padding:7px 11px;font-size:12px;">🔔 <span id="notif-cnt">0</span></button>
+      <div class="hover-dd">
+        <button class="profile-chip" id="btn-profile-top">
+          <span class="avatar-circle" id="top-ava">ЕК</span>
+          <span id="top-name">Профиль</span>
+        </button>
+        <div class="hover-dd-menu">
+          <button class="dd-item" id="dd-open-profile">🪪 <span data-t="menuProfile">Профиль</span></button>
+          <button class="dd-item" id="dd-open-pgadmin">🐘 PostgreSQL (pgAdmin)</button>
+          <button class="dd-item" id="dd-open-settings">⚙️ <span data-t="menuSettings">Настройки</span></button>
+          <button class="dd-item" id="dd-logout" style="color:var(--danger);">🚪 <span data-t="menuLogout">Выйти</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-area">
+      <section class="page-section" id="page-dir-dash">
+        <div class="page-head">
+          <div><h2 data-t="dirDashTitle">Ситуационный центр директора</h2><div class="page-sub" data-t="dirDashSub">4 класса (Class A, B, E, F) · 100 учеников в реальном времени</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" data-go="dir-students">👥 <span data-t="btnOpenList">Список 100 учеников</span></button>
+            <button class="btn-secondary" data-go="dir-charts">📈 <span data-t="btnOpenCharts">10 графиков вуза</span></button>
+          </div>
+        </div>
+        <div class="grid-4" id="dir-kpi-grid"></div>
+        <div class="card"><h3 style="margin-bottom:12px;" data-t="dirClassesTitle">🏫 4 класса вуза (нажми на класс, чтобы открыть его 25 учеников)</h3><div class="grid-4" id="dir-class-cards" style="margin-bottom:0;"></div></div>
+        <div class="card"><h3 style="margin-bottom:10px;" data-t="dirRiskTitle">⚠️ Радар рисков (низкий GPA или много НБ)</h3><div id="dir-risk-preview"></div></div>
+      </section>
+
+      <section class="page-section" id="page-dir-students">
+        <div class="page-head">
+          <div><h2 data-t="dirStudentsTitle">👥 Список учеников и Топ-рейтинг</h2><div class="page-sub" id="dir-students-counter">Показано 100 учеников</div></div>
+          <button class="btn-primary" id="btn-open-add-st">➕ <span data-t="btnAddStudent">Добавить ученика</span></button>
+        </div>
+        <div class="podium-grid" id="dir-podium"></div>
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-secondary dir-grp active" data-grp="all">Все классы</button>
+              <button class="btn-secondary dir-grp" data-grp="Class A">Class A</button>
+              <button class="btn-secondary dir-grp" data-grp="Class B">Class B</button>
+              <button class="btn-secondary dir-grp" data-grp="Class E">Class E</button>
+              <button class="btn-secondary dir-grp" data-grp="Class F">Class F</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="input-field" id="dir-st-search" style="width:240px;" data-tp="phSearchSt" placeholder="Поиск: ФИО, email, ID, класс...">
+              <select class="input-field" id="dir-st-sort" style="width:170px;">
+                <option value="gpa_desc" data-t="sortGpaDesc">Сорт: GPA ↓</option><option value="gpa_asc" data-t="sortGpaAsc">Сорт: GPA ↑</option>
+                <option value="nb_desc" data-t="sortNbDesc">Сорт: НБ ↓</option><option value="name_asc" data-t="sortNameAsc">Сорт: ФИО А–Я</option><option value="debt_desc" data-t="sortDebtDesc">Сорт: Долг ↓</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn-secondary dir-flt active" data-flt="all" data-t="fltAll">Все</button>
+            <button class="btn-secondary dir-flt" data-flt="top" data-t="fltTop">⭐ Отличники (≥3.5)</button>
+            <button class="btn-secondary dir-flt" data-flt="risk" data-t="fltRisk">⚠️ Группа риска</button>
+            <button class="btn-secondary dir-flt" data-flt="debt" data-t="fltDebt">💳 Должники</button>
+            <button class="btn-secondary dir-flt" data-flt="disc" data-t="fltDisc">🎁 Со скидкой</button>
+          </div>
+          <div style="overflow-x:auto;max-height:600px;overflow-y:auto;">
+            <table class="data-table"><thead><tr><th>#</th><th data-t="thStudent">Ученик</th><th data-t="thClass">Класс</th><th>GPA</th><th data-t="thNb">НБ</th><th data-t="thFin">Финансы</th><th data-t="thAct">Действия</th></tr></thead><tbody id="dir-students-body"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-dir-charts">
+        <div class="page-head">
+          <div><h2 data-t="dirChartsTitle">📈 10 аналитических графиков вуза</h2><div class="page-sub" data-t="dirChartsSub">Успеваемость, доходы, расходы, уход студентов — нажми на график для увеличения</div></div>
+          <button class="btn-primary" id="btn-replay-charts">✨ <span data-t="btnReplay">Запустить анимацию</span></button>
+        </div>
+        <div class="analytics-grid" id="charts-grid"></div>
+      </section>
+
+      <section class="page-section" id="page-dir-orders">
+        <div class="page-head"><div><h2 data-t="dirOrdersTitle">✍️ Приказы и заявки ЦОО (ЭЦП)</h2></div></div>
+        <div class="card" id="dir-orders-list"></div>
+      </section>
+
+      <section class="page-section" id="page-dir-campus">
+        <div class="page-head"><div><h2 data-t="dirCampusTitle">🏛️ Кампус и Мегафон директора</h2></div></div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin-bottom:12px;" data-t="campusBuildings">🏢 Статус корпусов ALT</h3><div id="dir-buildings-list" style="display:flex;flex-direction:column;gap:10px;"></div></div>
+          <div class="card">
+            <h3 style="margin-bottom:12px;" data-t="megaphoneTitle">📢 Мегафон директора</h3>
+            <div class="field-wrap" style="margin-bottom:8px;"><label data-t="bcHead">Заголовок</label><input class="input-field" id="bc-title" data-tp="phBcTitle" placeholder="Важное объявление"></div>
+            <div class="field-wrap" style="margin-bottom:10px;"><label data-t="bcText">Текст сообщения</label><textarea class="input-field" id="bc-body" rows="3" data-tp="phBcBody" placeholder="Текст рассылки..."></textarea></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" id="btn-bc-send">📨 <span data-t="btnSendAll">Отправить всем</span></button>
+              <button class="btn-secondary" id="btn-bc-storm" style="border-color:var(--warn);color:var(--warn);">❄️ <span data-t="btnStorm">Штормовое: Онлайн-день</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-stu-dash">
+        <div class="page-head">
+          <div><h2 id="stu-hello">Привет!</h2><div class="page-sub" id="stu-sub">Твоя успеваемость, расписание и сервисы ALT</div></div>
+          <button class="btn-primary" data-go="stu-rating">🏆 <span data-t="btnTop100">Топ-рейтинг вуза</span></button>
+        </div>
+        <div class="grid-4" id="stu-kpi-grid"></div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;" data-t="todaySchedule">📅 Расписание на сегодня</h3>
+          <div class="setting-row"><span><strong>09:00 · В505</strong> — Java & Backend</span><span class="pill ok" data-t="lec">Лекция</span></div>
+          <div class="setting-row"><span><strong>11:00 · В302</strong> — PostgreSQL & SQL</span><span class="pill info" data-t="prac">Практика</span></div>
+          <div class="setting-row"><span><strong>14:00 · А214</strong> — Artificial Intelligence</span><span class="pill warn" data-t="lab">Лаб. работа</span></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-stu-study">
+        <div class="page-head"><div><h2 data-t="stuStudyTitle">📚 Мои оценки и НБ (Platonus)</h2></div></div>
+        <div class="card"><table class="data-table"><thead><tr><th data-t="thCode">Код</th><th data-t="thSubj">Дисциплина</th><th data-t="thScore">Балл</th><th data-t="thNb">НБ</th></tr></thead><tbody id="stu-subj-body"></tbody></table></div>
+      </section>
+
+      <section class="page-section" id="page-stu-rating">
+        <div class="page-head"><div><h2 data-t="stuRateTitle">🏆 Топ-рейтинг учеников (100)</h2></div></div>
+        <div class="card">
+          <input class="input-field" id="stu-rate-search" style="width:240px;margin-bottom:10px;" data-tp="phSearchPeer" placeholder="Найти одногруппника...">
+          <div style="overflow-x:auto;max-height:540px;overflow-y:auto;">
+            <table class="data-table"><thead><tr><th>#</th><th data-t="thStudent">Студент</th><th data-t="thClass">Класс</th><th>GPA</th><th data-t="thNb">НБ</th></tr></thead><tbody id="stu-rate-body"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-stu-ssc">
+        <div class="page-head">
+          <div><h2 data-t="stuSscTitle">📄 ЦОО — Цифровые справки</h2></div>
+          <button class="btn-primary" id="btn-order-cert">➕ <span data-t="btnOrderCert">Заказать справку</span></button>
+        </div>
+        <div class="card" id="stu-certs-list"></div>
+      </section>
+
+      <section class="page-section" id="page-stu-profile">
+        <div class="page-head"><div><h2 data-t="stuProfTitle">🪪 Профиль и цифровой ID</h2></div></div>
+        <div class="card" id="stu-profile-card"></div>
+      </section>
+
+      <section class="page-section" id="page-settings">
+        <div class="page-head"><div><h2 data-t="setTitle">⚙️ Настройки и PostgreSQL (pgAdmin 4)</h2></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:10px;" data-t="setMascotHead">🐻‍❄️ Маскот и интерфейс</h3>
+            <div class="setting-row"><span data-t="setMascot">Режим с белым мишкой</span><input type="checkbox" id="chk-mascot" checked></div>
+            <div class="setting-row"><span data-t="setBearClick">Мишка нажимает кнопки лапкой</span><input type="checkbox" id="chk-bear-confirm" checked></div>
+            <div class="setting-row"><span data-t="setSound">Звуковые эффекты (Web Audio)</span><input type="checkbox" id="chk-sound" checked></div>
+            <div class="setting-row"><span data-t="setSnow">Интенсивность снега</span><input type="range" id="rng-snow" min="0" max="120" value="55"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+              <h3>🐘 PostgreSQL (pgAdmin 4)</h3>
+              <span class="pill info" id="settings-db-badge">Проверка...</span>
+            </div>
+            <div class="field-wrap" style="margin-bottom:8px;"><label>JDBC URL</label><input class="input-field" id="db-url-in" value="jdbc:postgresql://localhost:5432/alt_edu_kz"></div>
+            <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+              <div class="field-wrap"><label data-t="lblUser">Пользователь</label><input class="input-field" id="db-user-in" value="postgres"></div>
+              <div class="field-wrap"><label data-t="lblPgPass">Пароль от pgAdmin</label><input class="input-field" id="db-pass-in" type="password" value="postgres"></div>
+            </div>
+            <button class="btn-primary" id="btn-db-bootstrap">⚡ <span data-t="btnPgConnect">Подключить и создать базу (100 уч.)</span></button>
+            <div id="db-msg-box" style="font-size:12.5px;color:var(--text-2);margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="radial-fab"><button class="radial-fab-btn" id="radial-fab-btn" title="Открыть Стильный круг">◎</button></div>
+<div class="radial-overlay" id="radial-overlay"><div class="radial-ring" id="radial-ring"><div class="radial-center">ALT.edu.kz</div></div></div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-win" id="modal-win">
+    <div class="modal-head"><h3 id="modal-title">Окно</h3><button class="modal-close" id="modal-close">✕</button></div>
+    <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</div>
+
+<canvas id="bear-canvas"></canvas>
+<div class="bear-speech" id="bear-speech">Привет!</div>
+<div class="activity-dock" id="activity-dock">
+  <button class="act-btn" data-act="wave" title="Помахать">👋</button>
+  <button class="act-btn" data-act="knock" title="Постучать в экран">✊</button>
+  <button class="act-btn" data-act="read" title="Читать книгу">📖</button>
+  <button class="act-btn" data-act="fish" title="Рыбачить">🎣</button>
+  <button class="act-btn" data-act="phone" title="Телефон">📱</button>
+  <button class="act-btn" data-act="gym" title="Качаться">🏋️</button>
+  <button class="act-btn" data-act="sleep" title="Спать">😴</button>
+  <button class="act-btn" data-act="stroll" title="Прогуляться">🐾</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const I18N = {
+    ru: {
+      tabLogin:'Вход', tabReg:'Регистрация', lblPass:'Пароль', btnEnter:'Войти в портал',
+      roleDir:'Директор', roleStu:'Студент', lblFio:'ФИО', lblClass:'Класс', phPass:'от 4 символов',
+      btnCreateAcc:'Создать аккаунт в БД', btnSetupPg:'Настроить PostgreSQL (pgAdmin 4)',
+      thLight:'ALT Светлая', thDark:'ALT Ночь', thAurora:'Северное сияние', thSunset:'Полярный закат',
+      menuProfile:'Профиль', menuSettings:'Настройки', menuLogout:'Выйти',
+      navWheel:'◎ Круг', navNormal:'☰ Обычный',
+      dirSub:'Кабинет директора · 100 учеников', stuSub:'Единое окно студента',
+      navDirDash:'Ситуационный центр', navDirList:'Список учеников (100)', navDirCharts:'10 графиков вуза',
+      navDirOrders:'Приказы и ЭЦП', navDirCampus:'Кампус и Мегафон', navSettings:'Настройки и pgAdmin',
+      navStuDash:'Главная', navStuStudy:'Учёба (Platonus)', navStuRate:'Топ-рейтинг (100)', navStuSsc:'ЦОО Справки', navStuProf:'Профиль и ID',
+      dirDashTitle:'Ситуационный центр директора', dirDashSub:'4 класса (Class A, B, E, F) · 100 учеников в реальном времени',
+      btnOpenList:'Список 100 учеников', btnOpenCharts:'10 графиков вуза',
+      dirClassesTitle:'🏫 4 класса вуза (нажми на класс, чтобы открыть его 25 учеников)',
+      dirRiskTitle:'⚠️ Радар рисков (низкий GPA или много НБ)',
+      dirStudentsTitle:'👥 Список учеников и Топ-рейтинг', btnAddStudent:'Добавить ученика',
+      allClasses:'Все классы', phSearchSt:'Поиск: ФИО, email, ID, класс...',
+      sortGpaDesc:'Сорт: GPA ↓', sortGpaAsc:'Сорт: GPA ↑', sortNbDesc:'Сорт: НБ ↓', sortNameAsc:'Сорт: ФИО А–Я', sortDebtDesc:'Сорт: Долг ↓',
+      fltAll:'Все', fltTop:'⭐ Отличники (≥3.5)', fltRisk:'⚠️ Группа риска', fltDebt:'💳 Должники', fltDisc:'🎁 Со скидкой',
+      thStudent:'Ученик', thClass:'Класс', thNb:'НБ', thFin:'Финансы', thAct:'Действия', thCode:'Код', thSubj:'Дисциплина', thScore:'Балл',
+      dirChartsTitle:'📈 10 аналитических графиков вуза', dirChartsSub:'Успеваемость, доходы, расходы, уход студентов — нажми на график для увеличения',
+      btnReplay:'Запустить анимацию', dirOrdersTitle:'✍️ Приказы и заявки ЦОО (ЭЦП)',
+      dirCampusTitle:'🏛️ Кампус и Мегафон директора', campusBuildings:'🏢 Статус корпусов ALT', megaphoneTitle:'📢 Мегафон директора',
+      bcHead:'Заголовок', bcText:'Текст сообщения', phBcTitle:'Важное объявление', phBcBody:'Текст рассылки...',
+      btnSendAll:'Отправить всем', btnStorm:'Штормовое: Онлайн-день',
+      btnTop100:'Топ-рейтинг вуза', todaySchedule:'📅 Расписание на сегодня', lec:'Лекция', prac:'Практика', lab:'Лаб. работа',
+      stuStudyTitle:'📚 Мои оценки и НБ (Platonus)', stuRateTitle:'🏆 Топ-рейтинг учеников (100)', phSearchPeer:'Найти одногруппника...',
+      stuSscTitle:'📄 ЦОО — Цифровые справки', btnOrderCert:'Заказать справку', stuProfTitle:'🪪 Профиль и цифровой ID',
+      setTitle:'⚙️ Настройки и PostgreSQL (pgAdmin 4)', setMascotHead:'🐻‍❄️ Маскот и интерфейс',
+      setMascot:'Режим с белым мишкой', setBearClick:'Мишка нажимает кнопки лапкой', setSound:'Звуковые эффекты (Web Audio)', setSnow:'Интенсивность снега',
+      lblUser:'Пользователь', lblPgPass:'Пароль от pgAdmin', btnPgConnect:'Подключить и создать базу (100 уч.)',
+      kpiTotal:'Всего учеников', kpiAvgGpa:'Средний GPA вуза', kpiQueue:'Очередь ЭЦП', kpiDebt:'Долги по оплате',
+      kpiDisc:'Скидка', kpiDebtShort:'Долг', paid:'Оплачено', btnProfile:'👤 Профиль', btnPlusScore:'+Балл', btnPlusNb:'+НБ',
+      signed:'✅ Подписано ЭЦП', btnSign:'✍️ Подписать ЭЦП', ready:'✅ Готово (ЭЦП)', pending:'⏳ На подписи',
+      noRisks:'Учеников в группе риска нет ✓', notFound:'Ученики не найдены', hello:'Привет', load:'Загрузка', status:'Статус',
+      shown:'Показано', of:'из', studentsWord:'учеников', stShort:'уч.',
+      pgOk:'🐘 pgAdmin OK', pgOff:'⚠️ pgAdmin выкл',
+      bearPortal:'Ледяной портал! 🌀✨', bearDirHi:'Добрый день, г-н Директор! Документы готовы 👔❄️',
+      bearStuHi:'Привет! Рад тебя видеть в ALT.edu.kz! 👋❄️', bearKnock:'Тук-тук! Нужна помощь? 👋',
+      bearWinHang:'Ого, окно! Подглядываю сверху 👀', bearWinSit:'Удобно сидеть на окне! 🐾'
+    },
+    kz: {
+      tabLogin:'Кіру', tabReg:'Тіркелу', lblPass:'Құпия сөз', btnEnter:'Порталға кіру',
+      roleDir:'Директор', roleStu:'Студент', lblFio:'Аты-жөні', lblClass:'Сынып', phPass:'кемінде 4 таңба',
+      btnCreateAcc:'ДҚ-да аккаунт ашу', btnSetupPg:'PostgreSQL (pgAdmin 4) баптау',
+      thLight:'ALT Жарық', thDark:'ALT Түн', thAurora:'Солтүстік шұғыласы', thSunset:'Полярлық бату',
+      menuProfile:'Профиль', menuSettings:'Баптаулар', menuLogout:'Шығу',
+      navWheel:'◎ Шеңбер', navNormal:'☰ Қалыпты',
+      dirSub:'Директор кабинеті · 100 оқушы', stuSub:'Студенттің бірыңғай терезесі',
+      navDirDash:'Ахуалдық орталық', navDirList:'Оқушылар тізімі (100)', navDirCharts:'ЖОО-ның 10 графигі',
+      navDirOrders:'Бұйрықтар мен ЭЦҚ', navDirCampus:'Кампус және Мегафон', navSettings:'Баптаулар және pgAdmin',
+      navStuDash:'Басты бет', navStuStudy:'Оқу (Platonus)', navStuRate:'Топ-рейтинг (100)', navStuSsc:'ХҚКО Анықтама', navStuProf:'Профиль және ID',
+      dirDashTitle:'Директордың ахуалдық орталығы', dirDashSub:'4 сынып (Class A, B, E, F) · 100 оқушы нақты уақытта',
+      btnOpenList:'100 оқушы тізімі', btnOpenCharts:'ЖОО-ның 10 графигі',
+      dirClassesTitle:'🏫 ЖОО-ның 4 сыныбы (25 оқушыны ашу үшін сыныпты бас)',
+      dirRiskTitle:'⚠️ Тәуекел радары (төмен GPA немесе көп НБ)',
+      dirStudentsTitle:'👥 Оқушылар тізімі және Топ-рейтинг', btnAddStudent:'Оқушы қосу',
+      allClasses:'Барлық сынып', phSearchSt:'Іздеу: аты-жөні, email, ID...',
+      sortGpaDesc:'Сұрып: GPA ↓', sortGpaAsc:'Сұрып: GPA ↑', sortNbDesc:'Сұрып: НБ ↓', sortNameAsc:'Сұрып: А–Я', sortDebtDesc:'Сұрып: Қарыз ↓',
+      fltAll:'Барлығы', fltTop:'⭐ Үздіктер (≥3.5)', fltRisk:'⚠️ Тәуекел тобы', fltDebt:'💳 Қарыздар', fltDisc:'🎁 Жеңілдікпен',
+      thStudent:'Оқушы', thClass:'Сынып', thNb:'НБ', thFin:'Қаржы', thAct:'Әрекеттер', thCode:'Код', thSubj:'Пән', thScore:'Ұпай',
+      dirChartsTitle:'📈 ЖОО-ның 10 аналитикалық графигі', dirChartsSub:'Үлгерім, кіріс, шығыс, студенттер ағыны — үлкейту үшін бас',
+      btnReplay:'Анимацияны қосу', dirOrdersTitle:'✍️ Бұйрықтар мен ХҚКО өтінімдері (ЭЦҚ)',
+      dirCampusTitle:'🏛️ Кампус және Директор мегафоны', campusBuildings:'🏢 ALT корпустарының күйі', megaphoneTitle:'📢 Директор мегафоны',
+      bcHead:'Тақырыбы', bcText:'Хабарлама мәтіні', phBcTitle:'Маңызды хабарландыру', phBcBody:'Хабарлама мәтіні...',
+      btnSendAll:'Барлығына жіберу', btnStorm:'Дауыл: Онлайн-күн',
+      btnTop100:'ЖОО топ-рейтингі', todaySchedule:'📅 Бүгінгі сабақ кестесі', lec:'Дәріс', prac:'Тәжірибе', lab:'Зертхана',
+      stuStudyTitle:'📚 Менің бағаларым және НБ (Platonus)', stuRateTitle:'🏆 Оқушылар топ-рейтингі (100)', phSearchPeer:'Топтасыңды тап...',
+      stuSscTitle:'📄 ХҚКО — Цифрлық анықтамалар', btnOrderCert:'Анықтама алу', stuProfTitle:'🪪 Профиль және цифрлық ID',
+      setTitle:'⚙️ Баптаулар және PostgreSQL (pgAdmin 4)', setMascotHead:'🐻‍❄️ Маскот және интерфейс',
+      setMascot:'Ақ аю режимі', setBearClick:'Аю батырмаларды табанымен басады', setSound:'Дыбыс эффектілері (Web Audio)', setSnow:'Қар қарқындылығы',
+      lblUser:'Пайдаланушы', lblPgPass:'pgAdmin құпия сөзі', btnPgConnect:'Қосылу және базаны құру (100 оқ.)',
+      kpiTotal:'Барлық оқушы', kpiAvgGpa:'Орташа GPA', kpiQueue:'ЭЦҚ кезегі', kpiDebt:'Төлем қарызы',
+      kpiDisc:'Жеңілдік', kpiDebtShort:'Қарыз', paid:'Төленген', btnProfile:'👤 Профиль', btnPlusScore:'+Ұпай', btnPlusNb:'+НБ',
+      signed:'✅ ЭЦҚ қойылды', btnSign:'✍️ ЭЦҚ қою', ready:'✅ Дайын (ЭЦҚ)', pending:'⏳ Қол қоюда',
+      noRisks:'Тәуекел тобында оқушы жоқ ✓', notFound:'Оқушылар табылмады', hello:'Сәлем', load:'Жүктеме', status:'Күйі',
+      shown:'Көрсетілді', of:'/', studentsWord:'оқушы', stShort:'оқ.',
+      pgOk:'🐘 pgAdmin ҚОСУЛЫ', pgOff:'⚠️ pgAdmin өшірулі',
+      bearPortal:'Мұз порталы! 🌀✨', bearDirHi:'Қайырлы күн, Директор мырза! Құжаттар дайын 👔❄️',
+      bearStuHi:'Сәлем! ALT.edu.kz-те көргеніме қуаныштымын! 👋❄️', bearKnock:'Тук-тук! Көмек керек пе? 👋',
+      bearWinHang:'Охо, терезе! Үстінен қарап тұрмын 👀', bearWinSit:'Терезе үстінде отыру ыңғайлы! 🐾'
+    },
+    en: {
+      tabLogin:'Sign In', tabReg:'Register', lblPass:'Password', btnEnter:'Enter Portal',
+      roleDir:'Director', roleStu:'Student', lblFio:'Full Name', lblClass:'Class', phPass:'min 4 chars',
+      btnCreateAcc:'Create Account in DB', btnSetupPg:'Configure PostgreSQL (pgAdmin 4)',
+      thLight:'ALT Light', thDark:'ALT Dark', thAurora:'Aurora Borealis', thSunset:'Polar Sunset',
+      menuProfile:'Profile', menuSettings:'Settings', menuLogout:'Log Out',
+      navWheel:'◎ Wheel', navNormal:'☰ Sidebar',
+      dirSub:'Director Dashboard · 100 Students', stuSub:'Student One-Stop Portal',
+      navDirDash:'Command Center', navDirList:'Students List (100)', navDirCharts:'10 University Charts',
+      navDirOrders:'Orders & Sign', navDirCampus:'Campus & Megaphone', navSettings:'Settings & pgAdmin',
+      navStuDash:'Dashboard', navStuStudy:'Study (Platonus)', navStuRate:'Leaderboard (100)', navStuSsc:'SSC Certificates', navStuProf:'Profile & ID',
+      dirDashTitle:'Director Command Center', dirDashSub:'4 classes (Class A, B, E, F) · 100 students live',
+      btnOpenList:'All 100 Students', btnOpenCharts:'10 University Charts',
+      dirClassesTitle:'🏫 4 University Classes (click a class to open its 25 students)',
+      dirRiskTitle:'⚠️ Risk Radar (Low GPA or High Absences)',
+      dirStudentsTitle:'👥 Student Directory & Top Rating', btnAddStudent:'Add Student',
+      allClasses:'All Classes', phSearchSt:'Search: name, email, ID, class...',
+      sortGpaDesc:'Sort: GPA ↓', sortGpaAsc:'Sort: GPA ↑', sortNbDesc:'Sort: Absences ↓', sortNameAsc:'Sort: Name A–Z', sortDebtDesc:'Sort: Debt ↓',
+      fltAll:'All', fltTop:'⭐ Honors (≥3.5)', fltRisk:'⚠️ At Risk', fltDebt:'💳 Debtors', fltDisc:'🎁 Discounted',
+      thStudent:'Student', thClass:'Class', thNb:'NB', thFin:'Finance', thAct:'Actions', thCode:'Code', thSubj:'Subject', thScore:'Score',
+      dirChartsTitle:'📈 10 University Analytics Charts', dirChartsSub:'GPA, revenue, expenses, retention — click any chart to expand',
+      btnReplay:'Replay Animation', dirOrdersTitle:'✍️ Orders & SSC Requests (Digital Sign)',
+      dirCampusTitle:'🏛️ Campus & Director Megaphone', campusBuildings:'🏢 ALT Campus Buildings', megaphoneTitle:'📢 Director Megaphone',
+      bcHead:'Headline', bcText:'Message Body', phBcTitle:'Important Announcement', phBcBody:'Broadcast message...',
+      btnSendAll:'Send to All', btnStorm:'Storm Alert: Online Day',
+      btnTop100:'Top-100 Rating', todaySchedule:'📅 Today\'s Schedule', lec:'Lecture', prac:'Practice', lab:'Lab Work',
+      stuStudyTitle:'📚 My Grades & Absences (Platonus)', stuRateTitle:'🏆 Student Leaderboard (100)', phSearchPeer:'Find a classmate...',
+      stuSscTitle:'📄 SSC Digital Certificates', btnOrderCert:'Request Certificate', stuProfTitle:'🪪 Profile & Digital ID',
+      setTitle:'⚙️ Settings & PostgreSQL (pgAdmin 4)', setMascotHead:'🐻‍❄️ Mascot & Interface',
+      setMascot:'Polar Bear Mascot', setBearClick:'Bear presses buttons with paw', setSound:'Sound Effects (Web Audio)', setSnow:'Snow Intensity',
+      lblUser:'Username', lblPgPass:'pgAdmin Password', btnPgConnect:'Connect & Create DB (100 st.)',
+      kpiTotal:'Total Students', kpiAvgGpa:'Avg University GPA', kpiQueue:'Sign Queue', kpiDebt:'Tuition Debt',
+      kpiDisc:'Discount', kpiDebtShort:'Debt', paid:'Paid', btnProfile:'👤 Profile', btnPlusScore:'+Score', btnPlusNb:'+NB',
+      signed:'✅ Signed', btnSign:'✍️ Sign Now', ready:'✅ Ready', pending:'⏳ Pending',
+      noRisks:'No at-risk students ✓', notFound:'No students found', hello:'Hello', load:'Load', status:'Status',
+      shown:'Showing', of:'of', studentsWord:'students', stShort:'st.',
+      pgOk:'🐘 pgAdmin OK', pgOff:'⚠️ pgAdmin Off',
+      bearPortal:'Ice Portal! 🌀✨', bearDirHi:'Good day, Mr. Director! Documents are ready 👔❄️',
+      bearStuHi:'Hi there! Glad to see you in ALT.edu.kz! 👋❄️', bearKnock:'Knock-knock! Need help? 👋',
+      bearWinHang:'Ooh, a window! Peeking from top 👀', bearWinSit:'Cozy spot on the window! 🐾'
+    }
+  };
+  const t = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N.ru[k] || k;
+
+  const state = {
+    lang: 'ru', theme: 'aurora', navMode: 'normal',
+    user: null, page: 'dir-students',
+    dirGroup: 'all', dirFilter: 'all', dirSort: 'gpa_desc',
+    server: { dbConnected: false, dbInfo: '', dbUrl: 'jdbc:postgresql://localhost:5432/alt_edu_kz', dbUser: 'postgres', students: [], orders: [], notifications: [], buildings: [] },
+    cfg: { mascot: true, bearConfirm: true, sound: true, snow: 55 }
+  };
+
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.getAttribute('data-tp')); });
+    document.getElementById('btn-lang-cur').textContent = '🌐 ' + state.lang.toUpperCase();
+    document.getElementById('btn-nav-style').textContent = state.navMode === 'radial' ? t('navNormal') : t('navWheel');
+    renderSidebarAndRadial();
+    renderAll();
+    if (state.page === 'dir-charts') renderTenCharts(false);
+  }
+
+  const FX = (() => {
+    let ctx = null;
+    function ensure() {
+      if (!state.cfg.sound) return null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!ctx && AC) ctx = new AC();
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      } catch (e) { return null; }
+    }
+    function boop() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(195, t); o.frequency.exponentialRampToValueAtTime(72, t + 0.1);
+      g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.13);
+      const o2 = c.createOscillator(), g2 = c.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(760, t + 0.02); o2.frequency.exponentialRampToValueAtTime(1180, t + 0.14);
+      g2.gain.setValueAtTime(0.06, t + 0.02); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o2.connect(g2).connect(c.destination); o2.start(t + 0.02); o2.stop(t + 0.19);
+    }
+    function snowStep() {
+      const c = ensure(); if (!c) return;
+      const len = Math.floor(c.sampleRate * 0.05);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 950 + Math.random() * 300;
+      const g = c.createGain(); g.gain.value = 0.05;
+      src.connect(flt).connect(g).connect(c.destination); src.start();
+    }
+    function portal() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(1080, t + 0.22);
+      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.27);
+    }
+    function knock() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(135, t + 0.08);
+      g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.11);
+    }
+    return { boop, snowStep, portal, knock };
+  })();
+
+  async function api(url, method = 'GET', data = null) {
+    const opt = { method, headers: {} };
+    if (data) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(data); }
+    const r = await fetch(url, opt);
+    return r.json();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function openModal(title, html) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = html;
+    const alreadyOpen = document.getElementById('modal-backdrop').classList.contains('open');
+    document.getElementById('modal-backdrop').classList.add('open');
+    bear.modalOpen = true;
+    if (!alreadyOpen && state.cfg.mascot && state.user) setTimeout(teleportBearToModalTop, 80);
+  }
+  function closeModal() {
+    document.getElementById('modal-backdrop').classList.remove('open');
+    bear.modalOpen = false;
+    if (state.cfg.mascot && state.user) startBearTeleport(Math.max(110, Math.min(W - 110, bear.x)), floorY(), 'idle', 'upright', null);
+  }
+
+  function openPgAdminModal() {
+    openModal('🐘 Подключение PostgreSQL (pgAdmin 4)', `
+      <div class="pill ${state.server.dbConnected ? 'ok' : 'warn'}" style="width:fit-content;">${state.server.dbInfo || 'Проверка...'}</div>
+      <p style="font-size:12.5px;color:var(--text-2);line-height:1.5;">Укажи порт (5432 или 5433) и пароль от pgAdmin 4 — сервер сам создаст базу <strong>alt_edu_kz</strong> и <strong>100 учеников (Class A, B, E, F × 25)</strong>!</p>
+      <div class="field-wrap"><label>JDBC URL</label><input class="input-field" id="m-db-url" value="${state.server.dbUrl || 'jdbc:postgresql://localhost:5432/alt_edu_kz'}"></div>
+      <div class="grid-2" style="gap:8px;">
+        <div class="field-wrap"><label>Пользователь</label><input class="input-field" id="m-db-user" value="${state.server.dbUser || 'postgres'}"></div>
+        <div class="field-wrap"><label>Пароль от pgAdmin</label><input class="input-field" id="m-db-pass" type="password" value="postgres"></div>
+      </div>
+      <div id="m-db-res" style="font-size:12.5px;font-weight:700;color:var(--accent);"></div>
+      <button class="btn-primary" id="m-btn-pg-connect" style="width:100%;">⚡ Подключить и создать базу (100 уч.)</button>
+    `);
+  }
+
+  function getNavItems() {
+    if (state.user && state.user.role === 'director') {
+      return [
+        { id: 'dir-dash', icon: '📊', label: t('navDirDash') },
+        { id: 'dir-students', icon: '👥', label: t('navDirList') },
+        { id: 'dir-charts', icon: '📈', label: t('navDirCharts') },
+        { id: 'dir-orders', icon: '✍️', label: t('navDirOrders') },
+        { id: 'dir-campus', icon: '🏛️', label: t('navDirCampus') },
+        { id: 'settings', icon: '⚙️', label: t('navSettings') }
+      ];
+    }
+    return [
+      { id: 'stu-dash', icon: '🏠', label: t('navStuDash') },
+      { id: 'stu-study', icon: '📚', label: t('navStuStudy') },
+      { id: 'stu-rating', icon: '🏆', label: t('navStuRate') },
+      { id: 'stu-ssc', icon: '📄', label: t('navStuSsc') },
+      { id: 'stu-profile', icon: '🪪', label: t('navStuProf') },
+      { id: 'settings', icon: '⚙️', label: t('navSettings') }
+    ];
+  }
+
+  function renderSidebarAndRadial() {
+    const items = getNavItems();
+    document.getElementById('sidebar').innerHTML = items.map(it =>
+      `<button class="nav-item ${state.page === it.id ? 'active' : ''}" data-go="${it.id}"><span>${it.icon} ${it.label}</span></button>`
+    ).join('');
+    const ring = document.getElementById('radial-ring');
+    ring.querySelectorAll('.radial-node').forEach(n => n.remove());
+    items.forEach((it, idx) => {
+      const ang = (idx / items.length) * Math.PI * 2 - Math.PI / 2;
+      const btn = document.createElement('button');
+      btn.className = 'radial-node' + (state.page === it.id ? ' active' : '');
+      btn.style.left = (170 + Math.cos(ang) * 145) + 'px';
+      btn.style.top = (170 + Math.sin(ang) * 145) + 'px';
+      btn.setAttribute('data-go', it.id);
+      btn.innerHTML = `<div style="font-size:18px;">${it.icon}</div><div>${it.label}</div>`;
+      ring.appendChild(btn);
+    });
+  }
+
+  function goPage(id) {
+    state.page = id;
+    document.querySelectorAll('.page-section').forEach(s => s.classList.toggle('active', s.id === 'page-' + id));
+    renderSidebarAndRadial();
+    document.getElementById('radial-overlay').classList.remove('open');
+    if (id === 'dir-charts') renderTenCharts(true);
+    FX.boop();
+  }
+
+  function updateDbBadges() {
+    const cnt = (state.server.students || []).length;
+    const ok = state.server.dbConnected;
+    const txt = `${ok ? t('pgOk') : t('pgOff')} · ${cnt} ${t('stShort')}`;
+    ['db-status-pill', 'auth-db-pill'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.className = 'pill ' + (ok ? 'ok' : 'warn'); el.textContent = txt; el.title = state.server.dbInfo || ''; }
+    });
+    const sb = document.getElementById('settings-db-badge');
+    if (sb) { sb.className = 'pill ' + (ok ? 'ok' : 'warn'); sb.textContent = state.server.dbInfo || txt; }
+    if (state.server.dbUrl) document.getElementById('db-url-in').value = state.server.dbUrl;
+    if (state.server.dbUser) document.getElementById('db-user-in').value = state.server.dbUser;
+  }
+
+  function renderDirector() {
+    const all = state.server.students || [];
+    const ranked = [...all].sort((a, b) => (b.gpa - a.gpa) || (a.totalNb - b.totalNb));
+    const avgGpa = all.length ? (all.reduce((s, x) => s + x.gpa, 0) / all.length).toFixed(2) : '0.00';
+    const pendingOrders = (state.server.orders || []).filter(o => o.status === 'pending').length;
+    const totalDebt = all.reduce((s, x) => s + x.tuitionDebt, 0);
+
+    document.getElementById('dir-kpi-grid').innerHTML = `
+      <div class="kpi-card" data-go="dir-students"><span class="kpi-lbl">${t('kpiTotal')}</span><span class="kpi-num">${all.length}</span></div>
+      <div class="kpi-card" data-go="dir-charts"><span class="kpi-lbl">${t('kpiAvgGpa')}</span><span class="kpi-num">${avgGpa}</span></div>
+      <div class="kpi-card" data-go="dir-orders"><span class="kpi-lbl">${t('kpiQueue')}</span><span class="kpi-num">${pendingOrders}</span></div>
+      <div class="kpi-card" data-go="dir-students"><span class="kpi-lbl">${t('kpiDebt')}</span><span class="kpi-num">${(totalDebt / 1000000).toFixed(2)} млн ₸</span></div>
+    `;
+    document.getElementById('dir-class-cards').innerHTML = ['Class A', 'Class B', 'Class E', 'Class F'].map(cls => {
+      const list = all.filter(s => s.group === cls);
+      const gpa = list.length ? (list.reduce((a, b) => a + b.gpa, 0) / list.length).toFixed(2) : '0.00';
+      const nb = list.reduce((a, b) => a + b.totalNb, 0);
+      return `<div class="kpi-card" data-jump-class="${cls}"><span class="kpi-lbl">${cls} · ${list[0]?.faculty || 'ALT'}</span><span class="kpi-num">${list.length} ${t('stShort')}</span><span style="font-size:12px;color:var(--text-2);">GPA: <strong>${gpa}</strong> · ${t('thNb')}: <strong>${nb}</strong></span></div>`;
+    }).join('');
+    const risks = ranked.filter(s => s.gpa < 2.5 || s.totalNb >= 10).slice(0, 6);
+    document.getElementById('dir-risk-preview').innerHTML = risks.length ? risks.map(s => `<div class="setting-row"><span><strong>${s.fullName}</strong> (${s.group}) — GPA: ${s.gpa.toFixed(2)}, ${t('thNb')}: ${s.totalNb}</span><button class="btn-secondary" style="padding:5px 11px;font-size:12px;" data-open-student="${s.id}">${t('btnProfile')}</button></div>`).join('') : `<div style="color:var(--text-2);font-size:13px;">${t('noRisks')}</div>`;
+
+    document.querySelectorAll('.dir-grp').forEach(btn => {
+      const g = btn.getAttribute('data-grp');
+      const cnt = g === 'all' ? ranked.length : ranked.filter(s => s.group === g).length;
+      btn.textContent = (g === 'all' ? t('allClasses') : g) + ' (' + cnt + ')';
+      btn.classList.toggle('active', state.dirGroup === g);
+    });
+    const grpPool = state.dirGroup === 'all' ? ranked : ranked.filter(s => s.group === state.dirGroup);
+    const medals = ['🥇', '🥈', '🥉'];
+    document.getElementById('dir-podium').innerHTML = grpPool.slice(0, 3).map((s, i) => `
+      <div class="podium-card r${i + 1}" data-open-student="${s.id}">
+        <div style="font-size:24px;">${medals[i]}</div>
+        <div class="podium-ava">${s.fullName.split(' ').map(w => w[0] || '').join('').slice(0, 2)}</div>
+        <strong>${s.fullName}</strong><span class="pill info">${s.group}</span>
+        <div style="font-size:13px;font-weight:800;color:var(--accent);">GPA ${s.gpa.toFixed(2)} · ${t('thNb')} ${s.totalNb}</div>
+      </div>
+    `).join('');
+
+    const q = (document.getElementById('dir-st-search')?.value || '').trim().toLowerCase();
+    const filtered = grpPool.filter(s => {
+      if (q && !`${s.id} ${s.fullName} ${s.email || ''} ${s.group} ${s.faculty}`.toLowerCase().includes(q)) return false;
+      if (state.dirFilter === 'top') return s.gpa >= 3.5;
+      if (state.dirFilter === 'risk') return s.gpa < 2.5 || s.totalNb >= 10;
+      if (state.dirFilter === 'debt') return s.tuitionDebt > 0;
+      if (state.dirFilter === 'disc') return s.discount > 0;
+      return true;
+    }).sort((a, b) => {
+      if (state.dirSort === 'gpa_asc') return a.gpa - b.gpa;
+      if (state.dirSort === 'nb_desc') return b.totalNb - a.totalNb;
+      if (state.dirSort === 'name_asc') return a.fullName.localeCompare(b.fullName, 'ru');
+      if (state.dirSort === 'debt_desc') return b.tuitionDebt - a.tuitionDebt;
+      return (b.gpa - a.gpa) || (a.totalNb - b.totalNb);
+    });
+
+    document.getElementById('dir-students-counter').textContent = `${t('shown')}: ${filtered.length} ${t('of')} ${ranked.length} ${t('studentsWord')} (${state.dirGroup === 'all' ? 'Class A, B, E, F' : state.dirGroup})`;
+    document.getElementById('dir-students-body').innerHTML = filtered.length ? filtered.map((s, i) => `
+      <tr>
+        <td><strong>#${i + 1}</strong><div style="font-size:10px;color:var(--text-3);">ID ${s.id}</div></td>
+        <td><strong>${s.fullName}</strong><div style="font-size:11px;color:var(--text-2);">${s.email || ''} · ${s.faculty}</div></td>
+        <td><span class="pill info">${s.group}</span></td>
+        <td><span class="pill ${s.gpa >= 3.5 ? 'ok' : (s.gpa < 2.5 ? 'danger' : 'info')}">${s.gpa.toFixed(2)}</span></td>
+        <td><span class="pill ${s.totalNb >= 10 ? 'danger' : 'info'}">${s.totalNb}</span></td>
+        <td style="font-size:11.5px;">${s.tuitionDebt > 0 ? `<span class="pill danger">${s.tuitionDebt.toLocaleString()} ₸</span>` : `<span class="pill ok">${t('paid')}</span>`}${s.discount > 0 ? `<div style="margin-top:3px;color:var(--accent);font-weight:700;">-${s.discount}%</div>` : ''}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn-secondary" style="padding:5px 10px;font-size:11.5px;" data-open-student="${s.id}">${t('btnProfile')}</button>
+          <button class="btn-primary" style="padding:5px 9px;font-size:11.5px;" data-quick-grade="${s.id}" data-ds="3" data-dn="0">${t('btnPlusScore')}</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:11.5px;border-color:var(--danger);color:var(--danger);" data-quick-grade="${s.id}" data-ds="0" data-dn="1">${t('btnPlusNb')}</button>
+        </td>
+      </tr>
+    `).join('') : `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-2);">${t('notFound')}</td></tr>`;
+
+    document.getElementById('dir-orders-list').innerHTML = (state.server.orders || []).map(o => `
+      <div class="setting-row"><div><strong>${state.lang === 'kz' ? (o.titleKz || o.titleRu) : (state.lang === 'en' ? (o.titleEn || o.titleRu) : o.titleRu)}</strong><div style="font-size:12px;color:var(--text-2);">${o.author} · ${o.date} · QR: ${o.qrCode}</div></div>
+      ${o.status === 'ready' ? `<span class="pill ok">${t('signed')}</span>` : `<button class="btn-primary" style="padding:7px 13px;font-size:12px;" data-sign-order="${o.id}">${t('btnSign')}</button>`}</div>
+    `).join('');
+    document.getElementById('dir-buildings-list').innerHTML = (state.server.buildings || []).map(b => `
+      <div class="setting-row"><div><strong>${state.lang === 'kz' ? (b.nameKz || b.nameRu) : (state.lang === 'en' ? (b.nameEn || b.nameRu) : b.nameRu)}</strong><div style="font-size:12px;color:var(--text-2);">${t('load')}: ${b.loadPct}%</div></div>
+      <button class="btn-secondary" style="padding:6px 12px;font-size:12px;" data-toggle-bld="${b.code}">${t('status')}: ${b.status.toUpperCase()}</button></div>
+    `).join('');
+  }
+
+  function renderStudent() {
+    if (!state.user) return;
+    const all = state.server.students || [];
+    const me = all.find(s => (s.email || '').toLowerCase() === state.user.email.toLowerCase()) || all[0];
+    if (!me) return;
+    document.getElementById('stu-hello').textContent = `${t('hello')}, ${me.fullName}!`;
+    document.getElementById('stu-sub').textContent = `${me.group} · ${me.faculty}`;
+    document.getElementById('stu-kpi-grid').innerHTML = `
+      <div class="kpi-card"><span class="kpi-lbl">GPA</span><span class="kpi-num">${me.gpa.toFixed(2)}</span></div>
+      <div class="kpi-card"><span class="kpi-lbl">${t('thNb')}</span><span class="kpi-num">${me.totalNb}</span></div>
+      <div class="kpi-card"><span class="kpi-lbl">${t('kpiDisc')}</span><span class="kpi-num">${me.discount}%</span></div>
+      <div class="kpi-card"><span class="kpi-lbl">${t('kpiDebtShort')}</span><span class="kpi-num">${me.tuitionDebt.toLocaleString()} ₸</span></div>
+    `;
+    document.getElementById('stu-subj-body').innerHTML = (me.subjects || []).map(sub => `<tr><td><strong>${sub.code}</strong></td><td>${state.lang === 'kz' ? (sub.nameKz || sub.nameRu) : (state.lang === 'en' ? (sub.nameEn || sub.nameRu) : sub.nameRu)}</td><td><span class="pill ${sub.score >= 85 ? 'ok' : (sub.score < 65 ? 'danger' : 'info')}">${sub.score}</span></td><td>${sub.nb}</td></tr>`).join('');
+    const q = (document.getElementById('stu-rate-search')?.value || '').trim().toLowerCase();
+    const ranked = [...all].sort((a, b) => (b.gpa - a.gpa) || (a.totalNb - b.totalNb)).filter(s => !q || `${s.fullName} ${s.group}`.toLowerCase().includes(q));
+    document.getElementById('stu-rate-body').innerHTML = ranked.map((s, i) => `<tr style="${s.id === me.id ? 'background:var(--accent-soft);' : ''}"><td><strong>#${i + 1}</strong></td><td><strong>${s.fullName}</strong></td><td><span class="pill info">${s.group}</span></td><td>${s.gpa.toFixed(2)}</td><td>${s.totalNb}</td></tr>`).join('');
+    document.getElementById('stu-certs-list').innerHTML = (state.server.orders || []).filter(o => o.type === 'cert').map(o => `<div class="setting-row"><div><strong>${state.lang === 'kz' ? (o.titleKz || o.titleRu) : (state.lang === 'en' ? (o.titleEn || o.titleRu) : o.titleRu)}</strong><div style="font-size:12px;color:var(--text-2);">${o.date} · ${o.qrCode}</div></div><span class="pill ${o.status === 'ready' ? 'ok' : 'warn'}">${o.status === 'ready' ? t('ready') : t('pending')}</span></div>`).join('');
+    document.getElementById('stu-profile-card').innerHTML = `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><div class="podium-ava" style="width:68px;height:68px;font-size:24px;">${me.fullName.slice(0, 2).toUpperCase()}</div><div><h3>${me.fullName}</h3><div style="font-size:13px;color:var(--text-2);">${me.email} · ${me.group} · ${me.faculty}</div><div style="margin-top:8px;display:flex;gap:8px;"><span class="pill ok">ID #${me.id}</span><span class="pill info">GPA ${me.gpa.toFixed(2)}</span><span class="pill info">XP ${me.xp}</span></div></div></div>`;
+  }
+
+  function buildTenChartsData() {
+    const all = state.server.students || [];
+    const classes = ['Class A', 'Class B', 'Class E', 'Class F'];
+    const clsGpa = classes.map(c => { const l = all.filter(s => s.group === c); return l.length ? +(l.reduce((a, b) => a + b.gpa, 0) / l.length).toFixed(2) : 3.0; });
+    const gA = all.filter(s => s.gpa >= 3.67).length, gB = all.filter(s => s.gpa >= 3.0 && s.gpa < 3.67).length, gC = all.filter(s => s.gpa >= 2.33 && s.gpa < 3.0).length, gD = all.filter(s => s.gpa < 2.33).length;
+    return [
+      { title: '1. Успеваемость по классам (GPA)', sub: 'Class A, B, E, F в реальном времени', kpi: `Ср. ${(clsGpa.reduce((a, b) => a + b, 0) / 4).toFixed(2)}`, svg: `<svg viewBox="0 0 320 140" width="100%">${clsGpa.map((v, i) => `<rect class="svg-bar" style="--bi:${i}" x="${30 + i * 72}" y="${120 - v * 26}" width="44" height="${v * 26}" rx="8" fill="var(--accent)"/><text x="${52 + i * 72}" y="135" fill="var(--text-2)" font-size="11" text-anchor="middle">${classes[i]}</text><text x="${52 + i * 72}" y="${113 - v * 26}" fill="var(--text)" font-size="11" font-weight="800" text-anchor="middle">${v}</text>`).join('')}</svg>` },
+      { title: '2. Динамика среднего GPA вуза', sub: 'Сентябрь — Декабрь 2026', kpi: '+0.28', svg: `<svg viewBox="0 0 320 140" width="100%"><polyline class="svg-line" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" points="25,105 95,88 165,70 235,54 300,34"/>${[[25, 105, 'Сен'], [95, 88, 'Окт'], [165, 70, 'Ноя'], [235, 54, 'РК2'], [300, 34, 'Дек']].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--accent-2)"/><text x="${p[0]}" y="132" fill="var(--text-2)" font-size="11" text-anchor="middle">${p[2]}</text>`).join('')}</svg>` },
+      { title: '3. Доход vs Уход средств (млн ₸)', sub: 'Поступления и расходы за 6 мес.', kpi: '+48.2 млн', svg: `<svg viewBox="0 0 320 140" width="100%">${[82, 95, 88, 108, 116, 124].map((v, i) => `<rect class="svg-bar" style="--bi:${i}" x="${20 + i * 50}" y="${120 - v * 0.85}" width="16" height="${v * 0.85}" rx="4" fill="var(--accent)"/><rect class="svg-bar" style="--bi:${i + 1}" x="${39 + i * 50}" y="${120 - (v * 0.62) * 0.85}" width="16" height="${(v * 0.62) * 0.85}" rx="4" fill="var(--warn)"/>`).join('')}</svg>` },
+      { title: '4. Распределение оценок A–F', sub: `Из ${all.length} студентов БД`, kpi: `A: ${gA}`, svg: `<svg viewBox="0 0 320 140" width="100%">${[['A', gA, '#22c55e'], ['B', gB, '#38bdf8'], ['C', gC, '#f59e0b'], ['D/F', gD, '#ef4444']].map((d, i) => { const h = Math.max(10, (d[1] / Math.max(1, all.length)) * 160); return `<rect class="svg-bar" style="--bi:${i}" x="${34 + i * 70}" y="${118 - h}" width="42" height="${h}" rx="8" fill="${d[2]}"/><text x="${55 + i * 70}" y="134" fill="var(--text-2)" font-size="11" text-anchor="middle">${d[0]} (${d[1]})</text>`; }).join('')}</svg>` },
+      { title: '5. Удержание и уход студентов (%)', sub: '1–4 курсы ALT University', kpi: '96.4%', svg: `<svg viewBox="0 0 320 140" width="100%"><polyline class="svg-line" fill="none" stroke="#22c55e" stroke-width="3" points="35,28 115,34 195,30 280,22"/><polyline class="svg-line" fill="none" stroke="#ef4444" stroke-width="3" points="35,108 115,102 195,106 280,114"/><text x="35" y="134" fill="var(--text-2)" font-size="10">1 курс</text><text x="115" y="134" fill="var(--text-2)" font-size="10">2 курс</text><text x="195" y="134" fill="var(--text-2)" font-size="10">3 курс</text><text x="275" y="134" fill="var(--text-2)" font-size="10">4 курс</text></svg>` },
+      { title: '6. Источники дохода ALT', sub: 'Гранты, платное, лаб-проекты', kpi: '612 млн ₸', svg: `<svg viewBox="0 0 320 140" width="100%"><circle cx="95" cy="70" r="46" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="165 290"/><circle cx="95" cy="70" r="46" fill="none" stroke="var(--accent-2)" stroke-width="18" stroke-dasharray="80 290" stroke-dashoffset="-165"/><circle cx="95" cy="70" r="46" fill="none" stroke="var(--warn)" stroke-width="18" stroke-dasharray="45 290" stroke-dashoffset="-245"/><text x="175" y="52" fill="var(--text)" font-size="12">● Платное (57%)</text><text x="175" y="76" fill="var(--text)" font-size="12">● Госгранты (28%)</text><text x="175" y="100" fill="var(--text)" font-size="12">● R&D Лаб (15%)</text></svg>` },
+      { title: '7. Куда уходят средства бюджета', sub: 'ФОТ, стипендии, кампус, IT', kpi: '378 млн ₸', svg: `<svg viewBox="0 0 320 140" width="100%">${[['Преподаватели', 82], ['Стипендии', 64], ['IT и GPU Лаб', 48], ['Кампус', 34]].map((r, i) => `<text x="10" y="${28 + i * 30}" fill="var(--text)" font-size="11.5">${r[0]}</text><rect x="115" y="${17 + i * 30}" width="${r[1] * 2.2}" height="14" rx="7" fill="var(--accent-2)"/>`).join('')}</svg>` },
+      { title: '8. Тепловая карта посещаемости', sub: 'Активность аудиторий Пн–Сб', kpi: '91.8%', svg: `<svg viewBox="0 0 320 140" width="100%">${Array.from({ length: 18 }, (_, k) => { const x = 20 + (k % 6) * 48, y = 18 + Math.floor(k / 6) * 36, op = 0.25 + ((k * 17) % 70) / 100; return `<rect x="${x}" y="${y}" width="38" height="28" rx="6" fill="var(--accent)" fill-opacity="${op.toFixed(2)}"/>`; }).join('')}</svg>` },
+      { title: '9. Цифровые справки ЦОО', sub: 'Онлайн-выдача с ЭЦП в неделю', kpi: '342 шт.', svg: `<svg viewBox="0 0 320 140" width="100%"><polygon fill="var(--accent-soft)" points="20,120 20,85 80,68 140,74 200,45 260,36 300,26 300,120"/><polyline class="svg-line" fill="none" stroke="var(--accent)" stroke-width="3" points="20,85 80,68 140,74 200,45 260,36 300,26"/></svg>` },
+      { title: '10. Трудоустройство выпускников', sub: 'IT, Кибер, Логистика, Энергетика', kpi: '94.2%', svg: `<svg viewBox="0 0 320 140" width="100%">${[['IT', 96], ['Кибер', 94], ['Логист', 91], ['Энерг', 93]].map((g, i) => `<circle cx="${44 + i * 76}" cy="64" r="28" fill="none" stroke="var(--surface-soft)" stroke-width="7"/><circle cx="${44 + i * 76}" cy="64" r="28" fill="none" stroke="var(--accent)" stroke-width="7" stroke-dasharray="${g[1] * 1.75} 180" transform="rotate(-90 ${44 + i * 76} 64)"/><text x="${44 + i * 76}" y="68" fill="var(--text)" font-size="11" font-weight="800" text-anchor="middle">${g[1]}%</text><text x="${44 + i * 76}" y="114" fill="var(--text-2)" font-size="11" text-anchor="middle">${g[0]}</text>`).join('')}</svg>` }
+    ];
+  }
+
+  function renderTenCharts(animate) {
+    document.getElementById('charts-grid').innerHTML = buildTenChartsData().map((c, idx) => `
+      <div class="chart-card ${animate ? 'animate-in' : ''}" style="--ci:${idx}" data-chart-idx="${idx}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div><div style="font-weight:800;font-size:14.5px;">${c.title}</div><div style="font-size:11.5px;color:var(--text-2);">${c.sub}</div></div>
+          <span class="pill info">${c.kpi}</span>
+        </div>${c.svg}
+      </div>
+    `).join('');
+  }
+
+  function openStudentProfileModal(studentId) {
+    const st = (state.server.students || []).find(s => s.id === Number(studentId));
+    if (!st) return;
+    const isDir = state.user && state.user.role === 'director';
+    const rows = (st.subjects || []).map(sub => `
+      <div class="setting-row">
+        <div><strong>${sub.nameRu}</strong><div style="font-size:11.5px;color:var(--text-2);">${sub.code} · Балл: <strong>${sub.score}</strong> · НБ: <strong>${sub.nb}</strong></div></div>
+        ${isDir ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="btn-secondary" style="padding:4px 8px;font-size:11.5px;" data-grade-st="${st.id}" data-sub="${sub.code}" data-ds="-5">-5</button>
+          <button class="btn-primary" style="padding:4px 8px;font-size:11.5px;" data-grade-st="${st.id}" data-sub="${sub.code}" data-ds="5">+5</button>
+          <button class="btn-secondary" style="padding:4px 8px;font-size:11.5px;" data-grade-st="${st.id}" data-sub="${sub.code}" data-dn="-1">-НБ</button>
+          <button class="btn-secondary" style="padding:4px 8px;font-size:11.5px;border-color:var(--danger);color:var(--danger);" data-grade-st="${st.id}" data-sub="${sub.code}" data-dn="1">+НБ</button>
+        </div>` : ''}
+      </div>
+    `).join('');
+    openModal(`👤 ${st.fullName} (${st.group})`, `
+      <div style="font-size:12px;color:var(--text-2);">${st.email || ''} · ${st.faculty} · ID #${st.id}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="pill ok">GPA: ${st.gpa.toFixed(2)}</span>
+        <span class="pill ${st.totalNb >= 10 ? 'danger' : 'info'}">НБ: ${st.totalNb}</span>
+        <span class="pill info">Скидка: ${st.discount}%</span>
+        <span class="pill ${st.tuitionDebt > 0 ? 'danger' : 'ok'}">Долг: ${st.tuitionDebt.toLocaleString()} ₸</span>
+      </div>
+      ${isDir ? `<div style="display:flex;flex-wrap:wrap;gap:7px;padding:10px;border-radius:var(--r-md);background:var(--surface-soft);border:1px solid var(--border);align-items:center;">
+        <select class="input-field" id="modal-move-grp" style="width:125px;padding:6px 10px;font-size:12px;">${['Class A', 'Class B', 'Class E', 'Class F'].map(g => `<option value="${g}" ${st.group === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+        <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" data-st-act="transfer" data-st-id="${st.id}">🔄 Перевести</button>
+        <button class="btn-primary" style="padding:6px 10px;font-size:12px;" data-grade-st="${st.id}" data-disc="10">🎁 Скидка +10%</button>
+        ${st.tuitionDebt > 0 ? `<button class="btn-secondary" style="padding:6px 10px;font-size:12px;border-color:var(--ok);color:var(--ok);" data-st-act="clear_debt" data-st-id="${st.id}">💳 Погасить долг</button>` : `<button class="btn-secondary" style="padding:6px 10px;font-size:12px;" data-st-act="add_debt" data-st-id="${st.id}">+50к долг</button>`}
+        <button class="btn-secondary" style="padding:6px 10px;font-size:12px;border-color:var(--danger);color:var(--danger);" data-st-act="delete_ask" data-st-id="${st.id}">🗑️ Отчислить</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input class="input-field" id="modal-st-msg" style="padding:8px 11px;font-size:12.5px;" placeholder="Личное уведомление ученику...">
+        <button class="btn-secondary" style="padding:7px 12px;font-size:12px;white-space:nowrap;" data-st-act="message" data-st-id="${st.id}">✉️ Отправить</button>
+      </div>` : ''}
+      <div>${rows}</div>
+    `);
+  }
+
+  function openAddStudentModal() {
+    openModal('➕ Добавить нового ученика', `
+      <div class="field-wrap"><label>ФИО</label><input class="input-field" id="add-st-name" placeholder="Алихан Нурлан"></div>
+      <div class="field-wrap"><label>Email</label><input class="input-field" id="add-st-email" type="email" placeholder="alikhan@alt.edu.kz"></div>
+      <div class="grid-2" style="gap:8px;">
+        <div class="field-wrap"><label>Класс</label><select class="input-field" id="add-st-grp"><option value="Class A">Class A</option><option value="Class B">Class B</option><option value="Class E">Class E</option><option value="Class F">Class F</option></select></div>
+        <div class="field-wrap"><label>Пароль</label><input class="input-field" id="add-st-pass" value="alt2026"></div>
+      </div>
+      <div id="add-st-err" class="auth-err"></div>
+      <button class="btn-primary" id="btn-save-new-st" style="width:100%;">💾 Сохранить ученика</button>
+    `);
+  }
+
+  function renderAll() {
+    updateDbBadges();
+    document.getElementById('notif-cnt').textContent = (state.server.notifications || []).length;
+    if (!state.user) return;
+    const isDir = state.user.role === 'director';
+    document.getElementById('brand-badge').textContent = isDir ? (state.lang === 'en' ? 'DIR' : 'ДИР') : 'ALT';
+    document.getElementById('brand-sub').textContent = isDir ? t('dirSub') : t('stuSub');
+    document.getElementById('top-name').textContent = state.user.fullName;
+    document.getElementById('top-ava').textContent = state.user.fullName.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+    if (isDir) renderDirector(); else renderStudent();
+  }
+
+  function enterPortal(user, serverState) {
+    state.user = user;
+    if (serverState) state.server = serverState;
+    document.getElementById('auth-overlay').classList.add('hidden');
+    document.getElementById('app-shell').classList.add('visible');
+    document.getElementById('activity-dock').classList.toggle('visible', state.cfg.mascot);
+    renderAll();
+    goPage(user.role === 'director' ? 'dir-students' : 'stu-dash');
+    startBearEntrance();
+  }
+
+  document.getElementById('tab-btn-login').addEventListener('click', () => {
+    document.getElementById('tab-btn-login').classList.add('active');
+    document.getElementById('tab-btn-reg').classList.remove('active');
+    document.getElementById('form-login').style.display = 'flex';
+    document.getElementById('form-reg').style.display = 'none';
+  });
+  document.getElementById('tab-btn-reg').addEventListener('click', () => {
+    document.getElementById('tab-btn-reg').classList.add('active');
+    document.getElementById('tab-btn-login').classList.remove('active');
+    document.getElementById('form-reg').style.display = 'flex';
+    document.getElementById('form-login').style.display = 'none';
+  });
+  document.getElementById('demo-dir').addEventListener('click', () => {
+    document.getElementById('login-email').value = 'director@alt.edu.kz';
+    document.getElementById('login-pass').value = 'director2026';
+  });
+  document.getElementById('demo-stu').addEventListener('click', () => {
+    document.getElementById('login-email').value = 'dauren@alt.edu.kz';
+    document.getElementById('login-pass').value = 'alt2026';
+  });
+  document.getElementById('form-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    document.getElementById('login-err').textContent = '';
+    const res = await api('/api/auth/login', 'POST', { email: document.getElementById('login-email').value, password: document.getElementById('login-pass').value });
+    if (!res.ok) { document.getElementById('login-err').textContent = 'Неверный email или пароль'; return; }
+    enterPortal(res.user, res.state);
+  });
+  document.getElementById('form-reg').addEventListener('submit', async e => {
+    e.preventDefault();
+    document.getElementById('reg-err').textContent = '';
+    const res = await api('/api/auth/register', 'POST', { fullName: document.getElementById('reg-name').value, email: document.getElementById('reg-email').value, group: document.getElementById('reg-group').value, password: document.getElementById('reg-pass').value });
+    if (!res.ok) { document.getElementById('reg-err').textContent = 'Email уже занят или поля заполнены неверно'; return; }
+    showToast('Аккаунт создан! 🎓');
+    enterPortal(res.user, res.state);
+  });
+
+  document.addEventListener('click', async e => {
+    const goEl = e.target.closest('[data-go]'); if (goEl) { goPage(goEl.getAttribute('data-go')); return; }
+    const jumpCls = e.target.closest('[data-jump-class]'); if (jumpCls) { state.dirGroup = jumpCls.getAttribute('data-jump-class'); goPage('dir-students'); renderDirector(); return; }
+    const grpBtn = e.target.closest('.dir-grp'); if (grpBtn) { state.dirGroup = grpBtn.getAttribute('data-grp'); renderDirector(); return; }
+    const fltBtn = e.target.closest('.dir-flt'); if (fltBtn) { state.dirFilter = fltBtn.getAttribute('data-flt'); document.querySelectorAll('.dir-flt').forEach(b => b.classList.toggle('active', b === fltBtn)); renderDirector(); return; }
+    const openSt = e.target.closest('[data-open-student]'); if (openSt) { openStudentProfileModal(openSt.getAttribute('data-open-student')); return; }
+    const qg = e.target.closest('[data-quick-grade]');
+    if (qg) {
+      const res = await api('/api/director/grade', 'POST', { studentId: Number(qg.getAttribute('data-quick-grade')), subjectCode: 'JAVA', deltaScore: Number(qg.getAttribute('data-ds') || 0), deltaNb: Number(qg.getAttribute('data-dn') || 0) });
+      if (res.ok) { state.server = res.state; FX.boop(); renderAll(); showToast('Обновлено ✓'); }
+      return;
+    }
+    const gradeBtn = e.target.closest('[data-grade-st]');
+    if (gradeBtn) {
+      const sid = Number(gradeBtn.getAttribute('data-grade-st'));
+      const res = await api('/api/director/grade', 'POST', { studentId: sid, subjectCode: gradeBtn.getAttribute('data-sub') || '', deltaScore: Number(gradeBtn.getAttribute('data-ds') || 0), deltaNb: Number(gradeBtn.getAttribute('data-dn') || 0), addDiscount: Number(gradeBtn.getAttribute('data-disc') || 0) });
+      if (res.ok) { state.server = res.state; FX.boop(); renderAll(); openStudentProfileModal(sid); showToast('Сохранено ✓'); }
+      return;
+    }
+    const stAct = e.target.closest('[data-st-act]');
+    if (stAct) {
+      const sid = Number(stAct.getAttribute('data-st-id')), act = stAct.getAttribute('data-st-act');
+      if (act === 'delete_ask') { stAct.setAttribute('data-st-act', 'delete'); stAct.textContent = '⚠️ Точно отчислить?'; return; }
+      const res = await api('/api/director/student-action', 'POST', { studentId: sid, action: act, group: document.getElementById('modal-move-grp')?.value || 'Class A', message: document.getElementById('modal-st-msg')?.value || '' });
+      if (res.ok) { state.server = res.state; FX.boop(); renderAll(); if (act === 'delete') { closeModal(); showToast('Ученик удалён ✓'); } else { openStudentProfileModal(sid); showToast('Выполнено ✓'); } }
+      return;
+    }
+    if (e.target.closest('#btn-save-new-st')) {
+      const err = document.getElementById('add-st-err'); err.textContent = '';
+      const res = await api('/api/auth/register', 'POST', { fullName: document.getElementById('add-st-name').value, email: document.getElementById('add-st-email').value, group: document.getElementById('add-st-grp').value, password: document.getElementById('add-st-pass').value });
+      if (!res.ok) { err.textContent = 'Ошибка: проверьте поля или email занят'; return; }
+      state.server = res.state; renderAll(); closeModal(); FX.boop(); showToast('Ученик добавлен! 🎓'); return;
+    }
+    if (e.target.closest('#m-btn-pg-connect')) {
+      const resBox = document.getElementById('m-db-res'); resBox.textContent = 'Подключаюсь...';
+      const res = await api('/api/db/connect', 'POST', { url: document.getElementById('m-db-url').value, user: document.getElementById('m-db-user').value, password: document.getElementById('m-db-pass').value, bootstrap: 'true' });
+      if (res.state) state.server = res.state;
+      renderAll(); resBox.textContent = res.message || ''; resBox.style.color = res.ok ? '#4ade80' : '#f87171'; return;
+    }
+    const signBtn = e.target.closest('[data-sign-order]');
+    if (signBtn) { const res = await api('/api/director/sign', 'POST', { orderId: Number(signBtn.getAttribute('data-sign-order')) }); if (res.ok) { state.server = res.state; FX.boop(); renderAll(); showToast('Подписано ЭЦП ✓'); } return; }
+    const bldBtn = e.target.closest('[data-toggle-bld]');
+    if (bldBtn) { const res = await api('/api/director/building', 'POST', { code: bldBtn.getAttribute('data-toggle-bld') }); if (res.ok) { state.server = res.state; FX.boop(); renderAll(); } return; }
+    const chartCard = e.target.closest('.chart-card');
+    if (chartCard) { const c = buildTenChartsData()[Number(chartCard.getAttribute('data-chart-idx'))]; if (c) openModal(c.title, `<div style="font-size:13px;color:var(--text-2);">${c.sub} · <strong style="color:var(--accent);">${c.kpi}</strong></div><div style="padding:10px;">${c.svg}</div>`); return; }
+    const thBtn = e.target.closest('[data-set-theme]');
+    if (thBtn) { document.documentElement.setAttribute('data-theme', thBtn.getAttribute('data-set-theme')); document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === thBtn)); const sw = thBtn.querySelector('.theme-swatch'); if (sw) document.getElementById('cur-theme-dot').style.background = sw.style.background; FX.boop(); return; }
+    const langBtn = e.target.closest('[data-set-lang]');
+    if (langBtn) { state.lang = langBtn.getAttribute('data-set-lang'); document.querySelectorAll('[data-set-lang]').forEach(b => b.classList.toggle('active', b === langBtn)); applyLang(); FX.boop(); return; }
+  });
+
+  document.getElementById('db-status-pill').addEventListener('click', openPgAdminModal);
+  document.getElementById('auth-db-pill').addEventListener('click', openPgAdminModal);
+  document.getElementById('btn-auth-pg').addEventListener('click', openPgAdminModal);
+  document.getElementById('dd-open-pgadmin').addEventListener('click', openPgAdminModal);
+  document.getElementById('btn-open-add-st').addEventListener('click', openAddStudentModal);
+  document.getElementById('btn-replay-charts').addEventListener('click', () => renderTenCharts(true));
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+  document.getElementById('btn-nav-style').addEventListener('click', () => { state.navMode = state.navMode === 'normal' ? 'radial' : 'normal'; document.body.classList.toggle('radial-mode', state.navMode === 'radial'); document.getElementById('btn-nav-style').textContent = state.navMode === 'radial' ? t('navNormal') : t('navWheel'); });
+  document.getElementById('radial-fab-btn').addEventListener('click', () => document.getElementById('radial-overlay').classList.toggle('open'));
+  document.getElementById('radial-overlay').addEventListener('click', e => { if (e.target.id === 'radial-overlay') document.getElementById('radial-overlay').classList.remove('open'); });
+  document.getElementById('btn-notifs').addEventListener('click', () => {
+    const html = (state.server.notifications || []).map(n => `<div class="setting-row"><div><strong>${n.urgent ? '🚨 ' : ''}${n.title}</strong><div style="font-size:12px;color:var(--text-2);">${n.body}</div></div><span style="font-size:11px;color:var(--text-3);">${n.time}</span></div>`).join('');
+    openModal('🔔 Уведомления портала', html || 'Уведомлений пока нет');
+  });
+  document.getElementById('dd-open-profile').addEventListener('click', () => goPage(state.user?.role === 'director' ? 'dir-dash' : 'stu-profile'));
+  document.getElementById('dd-open-settings').addEventListener('click', () => goPage('settings'));
+  document.getElementById('dd-logout').addEventListener('click', () => { state.user = null; document.getElementById('app-shell').classList.remove('visible'); document.getElementById('activity-dock').classList.remove('visible'); document.getElementById('auth-overlay').classList.remove('hidden'); bear.mode = 'hidden'; hideBearSpeech(); });
+  document.getElementById('btn-bc-send').addEventListener('click', async () => { const res = await api('/api/director/broadcast', 'POST', { title: document.getElementById('bc-title').value, body: document.getElementById('bc-body').value, urgent: 'false' }); if (res.ok) { state.server = res.state; renderAll(); showToast('Рассылка отправлена! 📢'); } });
+  document.getElementById('btn-bc-storm').addEventListener('click', async () => { const res = await api('/api/director/broadcast', 'POST', { title: '❄️ Штормовое: Онлайн-день', body: 'Занятия Class A, B, E, F переведены в онлайн.', urgent: 'true' }); if (res.ok) { state.server = res.state; renderAll(); showToast('Отправлено! ❄️'); } });
+  document.getElementById('btn-order-cert').addEventListener('click', async () => { const res = await api('/api/student/cert', 'POST', { titleRu: 'Справка с места учёбы (Прил. 2)', titleKz: 'Оқу орнынан анықтама', titleEn: 'Enrollment Cert', author: state.user ? state.user.fullName : 'Студент' }); if (res.ok) { state.server = res.state; renderAll(); showToast('Отправлено директору на ЭЦП! 📄'); } });
+  document.getElementById('btn-db-bootstrap').addEventListener('click', async () => {
+    const box = document.getElementById('db-msg-box'); box.textContent = 'Подключаюсь...';
+    const res = await api('/api/db/connect', 'POST', { url: document.getElementById('db-url-in').value, user: document.getElementById('db-user-in').value, password: document.getElementById('db-pass-in').value, bootstrap: 'true' });
+    if (res.state) state.server = res.state;
+    renderAll(); box.textContent = res.message || '';
+  });
+  document.getElementById('dir-st-search').addEventListener('input', renderDirector);
+  document.getElementById('dir-st-sort').addEventListener('change', e => { state.dirSort = e.target.value; renderDirector(); });
+  document.getElementById('stu-rate-search').addEventListener('input', renderStudent);
+  document.getElementById('chk-mascot').addEventListener('change', e => { state.cfg.mascot = e.target.checked; document.getElementById('activity-dock').classList.toggle('visible', state.cfg.mascot && !!state.user); if (!state.cfg.mascot) hideBearSpeech(); });
+  document.getElementById('chk-bear-confirm').addEventListener('change', e => { state.cfg.bearConfirm = e.target.checked; });
+  document.getElementById('chk-sound').addEventListener('change', e => { state.cfg.sound = e.target.checked; });
+  document.getElementById('rng-snow').addEventListener('input', e => { state.cfg.snow = Number(e.target.value); });
+
+  /* ========================================================================
+     FULL LIVING POLAR BEAR ENGINE (WALKS, TELEPORTS, PRESSES BUTTONS, PERCHES)
+     ======================================================================== */
+  const bgC = document.getElementById('bg-canvas'), bgX = bgC.getContext('2d');
+  const bC = document.getElementById('bear-canvas'), bX = bC.getContext('2d');
+  const speechEl = document.getElementById('bear-speech');
+  let speechTimer = null, W = innerWidth, H = innerHeight, mx = W / 2, my = H / 2;
+  const floorY = () => H - 56;
+
+  const bear = {
+    x: -80, y: floorY(), tx: 140, ty: floorY(), facing: 1,
+    pose: 'walk', mode: 'hidden', modeStart: 0, walkCycle: 0, lastStep: 0,
+    lookX: 0, lookY: 0, blink: 0, nextBlink: 2.3,
+    btn: null, btnX: 0, btnY: 0, pressT: 0, fired: false,
+    tpPhase: 'none', tpT: 0, tpNextMode: 'idle', tpNextPose: 'upright',
+    modalOpen: false, perchPose: 'perch_hang',
+    knockCount: 0, nextKnockAt: 0, knockTap: 0,
+    lastUserTime: performance.now(), zzzAt: 0, fishAt: 0
+  };
+
+  const portals = [], pawprints = [], bursts = [], ripples = [], floats = [], trail = [];
+  const snow = Array.from({ length: 120 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, vy: 0.4 + Math.random() * 0.9 }));
+
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [bgC, bC].forEach(c => { c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr); c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+  }
+  addEventListener('resize', resize);
+  addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (state.cfg.mascot && Math.random() < 0.45) {
+      trail.push({ x: mx, y: my, vx: (Math.random() - 0.5) * 0.7, vy: 0.35 + Math.random() * 0.65, r: 1.8 + Math.random() * 2, life: 1 });
+    }
+    if (bear.mode === 'sleep' && Math.hypot(mx - bear.x, my - bear.y) < 105) {
+      bear.mode = 'idle'; bear.pose = 'upright'; bear.lastUserTime = performance.now();
+    }
+  });
+  resize();
+
+  function showBearSpeech(txt, ms = 2500) {
+    if (!state.cfg.mascot || !state.user) return;
+    speechEl.textContent = txt; speechEl.classList.add('show');
+    clearTimeout(speechTimer); speechTimer = setTimeout(() => speechEl.classList.remove('show'), ms);
+  }
+  function hideBearSpeech() { clearTimeout(speechTimer); speechEl.classList.remove('show'); }
+
+  function spawnBurst(x, y, count = 18) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.4 + Math.random() * 3.4;
+      bursts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8, r: 2 + Math.random() * 2.5, life: 1 });
+    }
+  }
+
+  function startBearTeleport(dx, dy, nextMode, nextPose, bubble) {
+    bear.tx = dx; bear.ty = dy;
+    bear.tpNextMode = nextMode; bear.tpNextPose = nextPose;
+    bear.tpPhase = 'out'; bear.tpT = 0; bear.mode = 'teleport';
+    FX.portal();
+    portals.push({ x: bear.x, y: bear.y, r: 8, maxR: 54, life: 1, rot: 0 });
+    spawnBurst(bear.x, bear.y - 10, 18);
+    if (bubble) showBearSpeech(bubble, 2100);
+  }
+
+  function commandBearToPress(btn) {
+    bear.lastUserTime = performance.now();
+    if (bear.btn && !bear.fired) {
+      bear.btn.classList.remove('bear-waiting', 'bear-booped');
+      bear.btn._bearPass = true; bear.btn.click(); bear.btn._bearPass = false;
+    }
+    const r = btn.getBoundingClientRect();
+    const bx = r.left + r.width * 0.5, by = r.top + r.height * 0.5;
+    const standLeft = bx > 120;
+    const destX = standLeft ? Math.max(60, bx - 44) : Math.min(W - 60, bx + 44);
+    const destY = Math.min(H - 52, Math.max(88, by + 28));
+    bear.btn = btn; bear.btnX = bx; bear.btnY = by; bear.fired = false; bear.pressT = 0;
+    btn.classList.add('bear-waiting');
+    hideBearSpeech();
+    const dist = Math.hypot(destX - bear.x, destY - bear.y);
+    if (dist >= 260) {
+      startBearTeleport(destX, destY, 'press_btn', 'upright', t('bearPortal'));
+    } else {
+      bear.tx = destX; bear.ty = destY; bear.mode = 'walk_to_btn'; bear.pose = 'walk';
+    }
+  }
+
+  document.addEventListener('click', e => {
+    if (!state.cfg.mascot || !state.cfg.bearConfirm || !state.user || bear.mode === 'hidden') return;
+    if (e.target.closest('#activity-dock') || e.target.closest('#auth-overlay')) return;
+    const btn = e.target.closest('button, .kpi-card, .podium-card, .chart-card');
+    if (!btn || btn._bearPass || btn.id === 'modal-close') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    commandBearToPress(btn);
+  }, true);
+
+  function startBearEntrance() {
+    if (!state.cfg.mascot) return;
+    bear.x = -70; bear.y = floorY();
+    bear.tx = Math.min(180, W * 0.22); bear.ty = floorY();
+    bear.mode = 'enter_walk'; bear.pose = 'walk';
+    bear.lastUserTime = performance.now();
+  }
+  function teleportBearToModalTop() {
+    const win = document.getElementById('modal-win');
+    if (!win) return;
+    const r = win.getBoundingClientRect();
+    bear.perchPose = Math.random() < 0.5 ? 'perch_hang' : 'perch_sit';
+    const msg = bear.perchPose === 'perch_hang' ? t('bearWinHang') : t('bearWinSit');
+    startBearTeleport(r.left + r.width * 0.5, Math.max(66, r.top), 'modal_perch', bear.perchPose, msg);
+  }
+  function startBearActivity(act) {
+    if (!state.user || bear.modalOpen) return;
+    bear.modeStart = performance.now();
+    bear.lastUserTime = performance.now() + 6000;
+    hideBearSpeech();
+    if (act === 'stroll') { bear.mode = 'stroll'; bear.pose = 'walk'; bear.tx = 90 + Math.random() * Math.max(120, W - 260); bear.ty = floorY(); }
+    else if (act === 'knock') { bear.mode = 'knock'; bear.pose = 'upright'; bear.knockCount = 0; bear.nextKnockAt = performance.now() + 300; }
+    else if (act === 'sleep') { bear.mode = 'sleep'; bear.pose = 'sleep'; }
+    else if (act === 'wave') { bear.mode = 'wave'; bear.pose = 'upright'; showBearSpeech(state.user.role === 'director' ? t('bearDirHi') : t('bearStuHi'), 2600); }
+    else { bear.mode = act; bear.pose = 'upright'; }
+  }
+  document.getElementById('activity-dock').addEventListener('click', e => {
+    const b = e.target.closest('.act-btn'); if (!b) return;
+    FX.boop(); startBearActivity(b.getAttribute('data-act'));
+  });
+
+  function drawChubbyPaw(ctx, x, y, rx, ry, rot = 0, fill = '#f2f7fc') {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = fill; ctx.strokeStyle = 'rgba(130,165,198,0.45)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(160,185,210,0.55)';
+    ctx.beginPath(); ctx.arc(-rx * 0.35, -ry * 0.2, 2, 0, Math.PI * 2); ctx.arc(0, -ry * 0.32, 2.2, 0, Math.PI * 2); ctx.arc(rx * 0.35, -ry * 0.2, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawBearHead(ctx, x, y, lx, ly, blink, happy, glasses, headband) {
+    ctx.save(); ctx.translate(x + lx * 3.5, y + ly * 2.5);
+    [-19, 19].forEach((ex, i) => {
+      ctx.fillStyle = '#e7f1fa'; ctx.beginPath(); ctx.arc(ex, -17, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b4c8dc'; ctx.beginPath(); ctx.arc(ex + (i === 0 ? 1 : -1), -16, 4.2, 0, Math.PI * 2); ctx.fill();
+    });
+    const hg = ctx.createRadialGradient(-7, -9, 5, 0, 0, 30);
+    hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.72, '#eff5fb'); hg.addColorStop(1, '#c3d7ea');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2); ctx.fill();
+    if (headband) { ctx.strokeStyle = '#ff5b79'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 2, 23, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    const blinkScale = 1 - Math.sin(blink * Math.PI) * 0.92;
+    [-9.5, 9.5].forEach(ex => {
+      ctx.save(); ctx.translate(ex + lx * 2.5, -2 + ly * 1.8);
+      if (happy) { ctx.strokeStyle = '#151921'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 1, 4, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      else { ctx.scale(1, blinkScale); ctx.fillStyle = '#151921'; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-1.1, -1.2, 1.25, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    });
+    if (glasses) {
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-9.5 + lx * 2, -2 + ly * 1.5, 6.8, 0, Math.PI * 2);
+      ctx.moveTo(-2.7 + lx * 2, -2 + ly * 1.5); ctx.lineTo(2.7 + lx * 2, -2 + ly * 1.5);
+      ctx.arc(9.5 + lx * 2, -2 + ly * 1.5, 6.8, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,145,165,0.34)'; ctx.beginPath(); ctx.ellipse(-16, 5, 4.5, 2.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(16, 5, 4.5, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f9fcff'; ctx.beginPath(); ctx.ellipse(lx * 1.5, 7.5, 11.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#151921'; ctx.beginPath(); ctx.ellipse(lx * 1.5, 4.8, 5.2, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(lx * 1.5 - 1.5, 3.6, 1.8, 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(lx * 1.5, 9.5, 4.6, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+  function drawDirectorTie(ctx, yOff) {
+    if (!state.user || state.user.role !== 'director') return;
+    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.moveTo(-4, -30 + yOff); ctx.lineTo(4, -30 + yOff); ctx.lineTo(3, -10 + yOff); ctx.lineTo(0, -4 + yOff); ctx.lineTo(-3, -10 + yOff); ctx.closePath(); ctx.fill();
+  }
+  function drawWalkingBear(ctx) {
+    const step = Math.sin(bear.walkCycle), bob = Math.abs(Math.cos(bear.walkCycle)) * 3.5, isDir = state.user && state.user.role === 'director';
+    ctx.save(); ctx.translate(bear.x, bear.y); ctx.scale(bear.facing, 1);
+    ctx.fillStyle = 'rgba(10,32,58,0.22)'; ctx.beginPath(); ctx.ellipse(0, 14, 40, 8, 0, 0, Math.PI * 2); ctx.fill();
+    drawChubbyPaw(ctx, -20 - step * 8, 6, 10, 12, step * 0.25, '#dbe9f6'); drawChubbyPaw(ctx, 18 + step * 8, 6, 10, 12, -step * 0.25, '#dbe9f6');
+    const bg = ctx.createRadialGradient(-6, -16 - bob, 6, 0, -8 - bob, 44); bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.68, '#eef5fb'); bg.addColorStop(1, '#c2d7ea');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, -10 - bob, 36, 23, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-36, -12 - bob, 7, 0, Math.PI * 2); ctx.fill();
+    drawChubbyPaw(ctx, -14 + step * 8, 8, 10, 12, -step * 0.25, '#ffffff'); drawChubbyPaw(ctx, 22 - step * 8, 8, 10, 12, step * 0.25, '#ffffff');
+    drawBearHead(ctx, 28, -24 - bob, bear.lookX * 0.6, bear.lookY * 0.6, bear.blink, false, isDir, false);
+    ctx.restore();
+  }
+  function drawUprightBear(ctx, t) {
+    const breathe = Math.sin(t * 2.2) * 1.8, isDir = state.user && state.user.role === 'director';
+    ctx.save(); ctx.translate(bear.x, bear.y);
+    ctx.fillStyle = 'rgba(10,32,58,0.22)'; ctx.beginPath(); ctx.ellipse(0, 14, 36, 8, 0, 0, Math.PI * 2); ctx.fill();
+    drawChubbyPaw(ctx, -17, 9, 12, 9, 0.12, '#eef5fb'); drawChubbyPaw(ctx, 17, 9, 12, 9, -0.12, '#eef5fb');
+    const tg = ctx.createRadialGradient(-8, -20 + breathe, 6, 0, -12 + breathe, 42); tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.68, '#eef5fb'); tg.addColorStop(1, '#c3d8eb');
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, -14 + breathe, 32, 28, 0, 0, Math.PI * 2); ctx.fill();
+    drawDirectorTie(ctx, breathe);
+    drawBearHead(ctx, 0, -50 + breathe * 0.7, bear.lookX, bear.lookY, bear.blink, bear.mode === 'wave', isDir || bear.mode === 'read', bear.mode === 'gym');
+    if (bear.mode === 'wave') { drawChubbyPaw(ctx, -26, -16 + breathe, 10, 12, 0.25); drawChubbyPaw(ctx, 30, -34 + breathe, 10, 13, -0.6 + Math.sin(t * 10) * 0.45, '#ffffff'); }
+    else if (bear.mode === 'press_btn') {
+      const tap = Math.sin(Math.min(1, bear.pressT) * Math.PI), dir = bear.btnX >= bear.x ? 1 : -1;
+      drawChubbyPaw(ctx, -dir * 26, -14 + breathe, 10, 12, dir * 0.2);
+      drawChubbyPaw(ctx, dir * (28 + tap * 14), -24 - tap * 10, 10, 12, -dir * (0.4 + tap * 0.35), '#ffffff');
+    } else if (bear.mode === 'knock') { const k = bear.knockTap; drawChubbyPaw(ctx, -25, -14 + breathe, 10, 12, 0.2); drawChubbyPaw(ctx, 22, -26 - k * 8, 12 + k * 3, 12 + k * 3, -0.25, '#ffffff'); }
+    else if (bear.mode === 'read') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(-20, -24 + breathe, 40, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(-17, -22 + breathe, 16, 18); ctx.fillRect(1, -22 + breathe, 16, 18); drawChubbyPaw(ctx, -22, -13 + breathe, 9, 10, 0.2, '#ffffff'); drawChubbyPaw(ctx, 22, -13 + breathe, 9, 10, -0.2, '#ffffff'); }
+    else if (bear.mode === 'phone') { const glow = ctx.createRadialGradient(0, -22, 2, 0, -22, 34); glow.addColorStop(0, 'rgba(56,232,198,0.35)'); glow.addColorStop(1, 'transparent'); ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -22, 34, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-9, -30 + breathe, 18, 26, 4); ctx.fill(); ctx.fillStyle = '#38e8c6'; ctx.fillRect(-7, -27 + breathe, 14, 20); drawChubbyPaw(ctx, -16, -15 + breathe, 9, 10, 0.3, '#ffffff'); drawChubbyPaw(ctx, 16, -15 + breathe, 9, 10, -0.3, '#ffffff'); }
+    else if (bear.mode === 'gym') { const lift = Math.sin(t * 5.2) * 10; [-30, 30].forEach(dx => { ctx.fillStyle = '#334155'; ctx.fillRect(dx - 11, -26 - lift, 22, 4); ctx.fillStyle = '#38e8c6'; ctx.beginPath(); ctx.arc(dx - 11, -24 - lift, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(dx + 11, -24 - lift, 5.5, 0, Math.PI * 2); ctx.fill(); drawChubbyPaw(ctx, dx, -23 - lift, 9, 10, 0, '#ffffff'); }); }
+    else if (bear.mode === 'fish') { ctx.fillStyle = 'rgba(14,116,178,0.72)'; ctx.beginPath(); ctx.ellipse(58, 12, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(24, -18); ctx.lineTo(56, -42); ctx.stroke(); const bobY = 10 + Math.sin(t * 4.5) * 3; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(56, -42); ctx.lineTo(58, bobY); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(58, bobY, 3.5, 0, Math.PI * 2); ctx.fill(); drawChubbyPaw(ctx, -24, -14 + breathe, 10, 12, 0.25); drawChubbyPaw(ctx, 25, -18 + breathe, 10, 11, -0.35, '#ffffff'); if (t - bear.fishAt > 2.6) { bear.fishAt = t; floats.push({ x: bear.x + 58, y: bear.y + 4, txt: '🐟', vy: -1.5, life: 1 }); } }
+    else { drawChubbyPaw(ctx, -26, -14 + breathe, 10, 12, 0.22); drawChubbyPaw(ctx, 26, -14 + breathe, 10, 12, -0.22); }
+    ctx.restore();
+  }
+  function drawSleepingBear(ctx, t) {
+    const breathe = Math.sin(t * 1.4) * 2.2;
+    ctx.save(); ctx.translate(bear.x, bear.y + 4);
+    ctx.fillStyle = 'rgba(10,32,58,0.2)'; ctx.beginPath(); ctx.ellipse(0, 10, 42, 8, 0, 0, Math.PI * 2); ctx.fill();
+    const bg = ctx.createRadialGradient(-8, -8, 6, 0, -2, 42); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#c3d7ea');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(-4, -4 + breathe * 0.5, 36, 20 + breathe * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2f7fc'; ctx.beginPath(); ctx.ellipse(22, -2, 19, 15, 0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(25, -2, 3.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#151921'; ctx.beginPath(); ctx.ellipse(36, 2, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+    drawChubbyPaw(ctx, 26, 8, 11, 7, 0.1, '#ffffff');
+    ctx.restore();
+    if (t - bear.zzzAt > 1.4) { bear.zzzAt = t; floats.push({ x: bear.x + 28, y: bear.y - 22, txt: 'Zzz', vy: -0.7, life: 1 }); }
+  }
+  function drawHangingBear(ctx, t) {
+    const isDir = state.user && state.user.role === 'director';
+    ctx.save(); ctx.translate(bear.x + Math.sin(t * 2.1) * 3, bear.y);
+    drawBearHead(ctx, 0, -20, bear.lookX, bear.lookY, bear.blink, false, isDir, false);
+    drawChubbyPaw(ctx, -26, 2, 11, 9, 0.15, '#ffffff'); drawChubbyPaw(ctx, 26, 2, 11, 9, -0.15, '#ffffff');
+    ctx.restore();
+  }
+  function drawSittingBear(ctx, t) {
+    const breathe = Math.sin(t * 2.1) * 1.6, swL = Math.sin(t * 3.8) * 5, swR = Math.sin(t * 3.8 + Math.PI) * 5, isDir = state.user && state.user.role === 'director';
+    ctx.save(); ctx.translate(bear.x, bear.y - 4);
+    ctx.fillStyle = 'rgba(10,32,58,0.22)'; ctx.beginPath(); ctx.ellipse(0, 4, 32, 6, 0, 0, Math.PI * 2); ctx.fill();
+    const tg = ctx.createRadialGradient(-6, -20 + breathe, 5, 0, -14 + breathe, 38); tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#c2d6e8');
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, -15 + breathe, 30, 25, 0, 0, Math.PI * 2); ctx.fill();
+    drawDirectorTie(ctx, breathe - 2);
+    drawBearHead(ctx, 0, -48 + breathe * 0.6, bear.lookX, bear.lookY, bear.blink, false, isDir, false);
+    drawChubbyPaw(ctx, -24, -12 + breathe, 9, 11, 0.2); drawChubbyPaw(ctx, 24, -12 + breathe, 9, 11, -0.2);
+    drawChubbyPaw(ctx, -14, 11 + swL * 0.4, 10, 12, swL * 0.04, '#ffffff'); drawChubbyPaw(ctx, 14, 11 + swR * 0.4, 10, 12, swR * 0.04, '#ffffff');
+    ctx.restore();
+  }
+
+  let lastFrame = performance.now();
+  function updateBear(dt, now) {
+    if (!state.cfg.mascot || !state.user || bear.mode === 'hidden') return;
+    bear.lookX += (Math.max(-1, Math.min(1, (mx - bear.x) / 220)) - bear.lookX) * 0.12;
+    bear.lookY += (Math.max(-1, Math.min(1, (my - (bear.y - 40)) / 220)) - bear.lookY) * 0.12;
+    bear.nextBlink -= dt;
+    if (bear.nextBlink <= 0) { bear.blink += dt * 7; if (bear.blink >= 1) { bear.blink = 0; bear.nextBlink = 2.4 + Math.random() * 3; } }
+    if (bear.knockTap > 0) bear.knockTap = Math.max(0, bear.knockTap - dt * 4.5);
+
+    if (bear.mode === 'teleport') {
+      bear.tpT += dt * 4.2;
+      if (bear.tpPhase === 'out' && bear.tpT >= 1) {
+        bear.x = bear.tx; bear.y = bear.ty; bear.tpPhase = 'in'; bear.tpT = 0; bear.pose = bear.tpNextPose;
+        portals.push({ x: bear.x, y: bear.y, r: 8, maxR: 56, life: 1, rot: 0 });
+        spawnBurst(bear.x, bear.y - 10, 18);
+      } else if (bear.tpPhase === 'in' && bear.tpT >= 1) {
+        bear.tpPhase = 'none'; bear.mode = bear.tpNextMode; bear.pose = bear.tpNextPose; bear.modeStart = now; bear.pressT = 0;
+      }
+      return;
+    }
+    if (bear.mode === 'modal_perch') {
+      const win = document.getElementById('modal-win');
+      if (win && bear.modalOpen) {
+        const r = win.getBoundingClientRect();
+        bear.x += (r.left + r.width * 0.5 - bear.x) * 0.2;
+        bear.y += (Math.max(66, r.top) - bear.y) * 0.2;
+        bear.pose = bear.perchPose;
+      }
+      return;
+    }
+    if (bear.mode === 'enter_walk' || bear.mode === 'walk_to_btn' || bear.mode === 'stroll' || bear.mode === 'return_floor') {
+      const dx = bear.tx - bear.x, dy = bear.ty - bear.y, dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        bear.facing = dx >= 0 ? 1 : -1;
+        const step = Math.min(dist, (bear.mode === 'walk_to_btn' ? 270 : 210) * dt);
+        bear.x += (dx / dist) * step; bear.y += (dy / dist) * step;
+        bear.walkCycle += dt * 11;
+        if (Math.floor(bear.walkCycle / Math.PI) !== bear.lastStep) {
+          bear.lastStep = Math.floor(bear.walkCycle / Math.PI);
+          pawprints.push({ x: bear.x, y: bear.y + 12, life: 1 });
+          FX.snowStep();
+        }
+      } else {
+        bear.x = bear.tx; bear.y = bear.ty;
+        if (bear.mode === 'enter_walk') {
+          bear.mode = 'wave'; bear.pose = 'upright'; bear.modeStart = now;
+          showBearSpeech(state.user.role === 'director' ? t('bearDirHi') : t('bearStuHi'), 3000);
+        } else if (bear.mode === 'walk_to_btn') {
+          bear.mode = 'press_btn'; bear.pose = 'upright'; bear.pressT = 0;
+        } else {
+          bear.mode = 'idle'; bear.pose = 'upright';
+        }
+      }
+      return;
+    }
+    if (bear.mode === 'press_btn') {
+      bear.pressT += dt * 2.8;
+      if (!bear.fired && bear.pressT >= 0.45) {
+        bear.fired = true;
+        FX.boop();
+        spawnBurst(bear.btnX, bear.btnY, 16);
+        ripples.push({ x: bear.btnX, y: bear.btnY, r: 8, maxR: 50, life: 1 });
+        const b = bear.btn; bear.btn = null;
+        if (b) {
+          b.classList.remove('bear-waiting'); b.classList.add('bear-booped');
+          setTimeout(() => b.classList.remove('bear-booped'), 180);
+          b._bearPass = true; b.click(); b._bearPass = false;
+        }
+      }
+      if (bear.pressT >= 1) {
+        if (bear.modalOpen) {
+          teleportBearToModalTop();
+        } else {
+          const dx = Math.max(90, Math.min(W - 90, bear.x)), dy = floorY();
+          if (Math.hypot(dx - bear.x, dy - bear.y) >= 240) startBearTeleport(dx, dy, 'idle', 'upright', null);
+          else { bear.tx = dx; bear.ty = dy; bear.mode = 'return_floor'; bear.pose = 'walk'; }
+        }
+      }
+      return;
+    }
+    if (bear.mode === 'wave' && now - bear.modeStart > 3000) { bear.mode = 'idle'; bear.pose = 'upright'; return; }
+    if (bear.mode === 'knock') {
+      if (bear.knockCount < 2 && now >= bear.nextKnockAt) {
+        bear.knockCount++; bear.knockTap = 1; bear.nextKnockAt = now + 450;
+        FX.knock(); ripples.push({ x: bear.x + 22, y: bear.y - 26, r: 10, maxR: 76, life: 1 });
+        if (bear.knockCount === 2) showBearSpeech(t('bearKnock'), 2800);
+      }
+      if (bear.knockCount >= 2 && now - bear.modeStart > 3800) { bear.mode = 'idle'; bear.pose = 'upright'; }
+      return;
+    }
+    if (bear.mode === 'idle' && !bear.modalOpen && now - bear.lastUserTime > 9000) {
+      const acts = ['knock', 'read', 'fish', 'phone', 'gym', 'sleep', 'stroll'];
+      startBearActivity(acts[Math.floor(Math.random() * acts.length)]);
+    }
+  }
+
+  function renderBear(t) {
+    bX.clearRect(0, 0, W, H);
+    if (!state.cfg.mascot || !state.user || bear.mode === 'hidden') return;
+    for (let i = pawprints.length - 1; i >= 0; i--) { const p = pawprints[i]; p.life -= 0.008; if (p.life <= 0) { pawprints.splice(i, 1); continue; } bX.fillStyle = `rgba(110,160,205,${p.life * 0.35})`; bX.beginPath(); bX.ellipse(p.x, p.y, 7, 4, 0, 0, Math.PI * 2); bX.fill(); }
+    for (let i = portals.length - 1; i >= 0; i--) { const pt = portals[i]; pt.r += (pt.maxR - pt.r) * 0.18; pt.rot += 0.15; pt.life -= 0.03; if (pt.life <= 0) { portals.splice(i, 1); continue; } bX.save(); bX.translate(pt.x, pt.y); bX.rotate(pt.rot); const pg = bX.createRadialGradient(0, 0, 2, 0, 0, pt.r); pg.addColorStop(0, `rgba(220,255,255,${pt.life * 0.8})`); pg.addColorStop(0.55, `rgba(56,232,198,${pt.life * 0.5})`); pg.addColorStop(1, 'transparent'); bX.fillStyle = pg; bX.beginPath(); bX.arc(0, 0, pt.r, 0, Math.PI * 2); bX.fill(); bX.strokeStyle = `rgba(140,245,255,${pt.life * 0.9})`; bX.lineWidth = 2.5; bX.setLineDash([8, 6]); bX.beginPath(); bX.arc(0, 0, pt.r * 0.85, 0, Math.PI * 2); bX.stroke(); bX.restore(); }
+    bX.save();
+    if (bear.mode === 'teleport') { const s = bear.tpPhase === 'out' ? Math.max(0.01, 1 - bear.tpT) : Math.min(1.1, bear.tpT * 1.12); bX.translate(bear.x, bear.y); bX.scale(s, s); bX.rotate((bear.tpPhase === 'out' ? bear.tpT : 1 - bear.tpT) * 1.0); bX.globalAlpha = bear.tpPhase === 'out' ? Math.max(0, 1 - bear.tpT) : Math.min(1, bear.tpT * 1.35); bX.translate(-bear.x, -bear.y); }
+    if (bear.pose === 'walk') drawWalkingBear(bX);
+    else if (bear.pose === 'sleep') drawSleepingBear(bX, t);
+    else if (bear.pose === 'perch_hang') drawHangingBear(bX, t);
+    else if (bear.pose === 'perch_sit') drawSittingBear(bX, t);
+    else drawUprightBear(bX, t);
+    bX.restore();
+    for (let i = bursts.length - 1; i >= 0; i--) { const p = bursts[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.032; if (p.life <= 0) { bursts.splice(i, 1); continue; } bX.fillStyle = `rgba(190,248,255,${p.life})`; bX.beginPath(); bX.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); bX.fill(); }
+    for (let i = ripples.length - 1; i >= 0; i--) { const rp = ripples[i]; rp.r += (rp.maxR - rp.r) * 0.14; rp.life -= 0.03; if (rp.life <= 0) { ripples.splice(i, 1); continue; } bX.strokeStyle = `rgba(180,245,255,${rp.life * 0.85})`; bX.lineWidth = 2.4; bX.beginPath(); bX.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); bX.stroke(); }
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y += f.vy; f.life -= 0.015; if (f.life <= 0) { floats.splice(i, 1); continue; } bX.save(); bX.globalAlpha = f.life; bX.font = '700 16px Inter, sans-serif'; bX.fillStyle = '#ffffff'; bX.fillText(f.txt, f.x, f.y); bX.restore(); }
+    if (speechEl.classList.contains('show')) { speechEl.style.left = Math.max(135, Math.min(W - 135, bear.x)) + 'px'; speechEl.style.top = Math.max(58, bear.y - 86) + 'px'; }
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now; const t = now * 0.001;
+    bgX.clearRect(0, 0, W, H);
+    const col = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || '225,248,255';
+    for (let i = 0; i < Math.min(snow.length, state.cfg.snow); i++) { const p = snow[i]; p.y += p.vy; p.x += Math.sin(t + i) * 0.25; if (p.y > H) { p.y = -4; p.x = Math.random() * W; } bgX.fillStyle = `rgba(${col},0.45)`; bgX.beginPath(); bgX.arc(p.x, p.y, p.r, 0, Math.PI * 2); bgX.fill(); }
+    for (let i = trail.length - 1; i >= 0; i--) { const p = trail[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.032; if (p.life <= 0) { trail.splice(i, 1); continue; } bgX.fillStyle = `rgba(180,245,255,${p.life * 0.65})`; bgX.beginPath(); bgX.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); bgX.fill(); }
+    updateBear(dt, now);
+    renderBear(t);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  api('/api/state').then(s => { state.server = s; applyLang(); }).catch(() => { applyLang(); });
+})();
+</script>
+</body>
+</html>
